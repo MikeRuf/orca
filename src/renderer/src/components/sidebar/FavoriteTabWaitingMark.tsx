@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useAppStore } from '@/store'
 import { translate } from '@/i18n/i18n'
 import type { TabShortcut } from '@/lib/tab-shortcuts-store'
-import { structuredAgentSessionPaneKey } from '../../../../shared/agent-session/view/structured-agent-session-projection'
+import { structuredAgentSessionStatusPaneKey } from '../../../../shared/agent-session/view/structured-agent-session-tab'
 import { createActivityStatusSelector } from '../tab-bar/terminal-tabs/use-terminal-tab-activity'
 
 type AppState = ReturnType<typeof useAppStore.getState>
@@ -21,10 +21,11 @@ function createWaitingSelector(): (
         chatPane = {
           tabId: tab.id,
           sessionId: tab.entityId,
-          paneKey: structuredAgentSessionPaneKey(tab.id, tab.entityId)
+          // Status is keyed by the session's canonical chat tab id, not this tab's id.
+          paneKey: structuredAgentSessionStatusPaneKey(tab.entityId)
         }
       }
-      const entry = state.agentStatusByPaneKey[chatPane.paneKey]
+      const entry = state.agentStatusByPaneKey.get(chatPane.paneKey)
       return entry?.state === 'blocked' || entry?.state === 'waiting'
     }
     if (tab?.contentType !== 'terminal') {
