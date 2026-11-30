@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useAppStore } from '@/store'
 import { translate } from '@/i18n/i18n'
 import type { TabShortcut } from '@/lib/tab-shortcuts-store'
-import { structuredAgentSessionStatusPaneKey } from '../../../../shared/agent-session/view/structured-agent-session-tab'
+import { chatPaneKey } from '../../../../shared/agent-session/view/chat-pane-address'
 import { createActivityStatusSelector } from '../tab-bar/terminal-tabs/use-terminal-tab-activity'
 
 type AppState = ReturnType<typeof useAppStore.getState>
@@ -22,7 +22,7 @@ function createWaitingSelector(): (
           tabId: tab.id,
           sessionId: tab.entityId,
           // Status is keyed by the session's canonical chat tab id, not this tab's id.
-          paneKey: structuredAgentSessionStatusPaneKey(tab.entityId)
+          paneKey: chatPaneKey(tab.entityId)
         }
       }
       const entry = state.agentStatusByPaneKey.get(chatPane.paneKey)
@@ -41,7 +41,8 @@ function createWaitingSelector(): (
         agentStatusEpoch: state.agentStatusEpoch,
         runtimePaneTitlesByTabId: state.runtimePaneTitlesByTabId,
         ptyIdsByTabId: state.ptyIdsByTabId,
-        terminalLayout: state.terminalLayoutsByTabId?.[terminal.id]
+        terminalLayout: state.terminalLayoutsByTabId?.[terminal.id],
+        paneForegroundAgentByPaneKey: state.paneForegroundAgentByPaneKey
       }) === 'permission'
     )
   }
