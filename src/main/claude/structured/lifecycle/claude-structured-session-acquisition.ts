@@ -1,4 +1,5 @@
 import type { AgentSessionAcquisition } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter'
+import { claudeChatConnectionOpener } from '../../relay/claude-kept-agent-connection'
 import { openClaudeWithRenameNotes } from '../claude-rename-notes'
 import { claudeLaunchPermissions } from '../permissions/claude-structured-inbound-control'
 import * as replay from '../turns/claude-replay-turn-resolution'
@@ -12,11 +13,8 @@ import { ClaudePromptRegistry } from '../permissions/claude-prompt-registry'
 import { adoptClaudeStructuredSpawnOptions } from '../launch/claude-structured-spawn-options'
 import { observeClaudeFrameModels } from '../turns/claude-structured-execution-observations'
 import { observeClaudeFastModeFacts } from '../launch/claude-structured-session-options'
-import {
-  createClaudeSessionPublication,
-  reportClaudeOptions,
-  publishClaudeSessionAttempt
-} from '../startup/claude-structured-session-publication'
+import { reportClaudeOptions } from '../startup/claude-structured-session-publication'
+import * as publication from '../startup/claude-structured-session-publication'
 import type * as sessionState from '../claude-structured-session-state'
 import { resolveClaudeAcquisitionError } from './claude-structured-session-close'
 import * as startupExit from '../startup/claude-structured-session-startup-exit'
@@ -189,7 +187,10 @@ export async function acquireClaudeSession({
     naming?.launch(launch)
     attempt.launch = launch
     observedLeafUuid = launch.resumeLeafUuid
-    const open = openClaudeWithRenameNotes(deps.openConnection, launch)
+    const open = openClaudeWithRenameNotes(
+      claudeChatConnectionOpener(sessionId, deps.openConnection, launch),
+      launch
+    )
     const connection = await withAgentSessionCreatePhase('spawn', input.recordPhase, () =>
       open(
         {
@@ -252,7 +253,7 @@ export async function acquireClaudeSession({
         new Error(`claude stream-json for session ${sessionId} exited while being acquired`)
       )
     }
-    const { session, acquisition } = createClaudeSessionPublication({
+    const { session, acquisition } = publication.createClaudeSessionPublication({
       connection,
       launch,
       request: input,
@@ -276,12 +277,13 @@ export async function acquireClaudeSession({
     liveSession = session
     session.firstRootInit = firstRootInit
     session.orderedPermissionMode = permissions.orderedMode
+    session.liveFullAccess = permissions.liveFullAccess
     adoptClaudeStructuredSpawnOptions(session, {
       ...launch.savedOptions,
       sdkOptions: launch.options
     })
     acquisitions.deleteIfCurrent(sessionId, attempt)
-    await publishClaudeSessionAttempt({
+    await publication.publishClaudeSessionAttempt({
       sessionId,
       session,
       attempt,

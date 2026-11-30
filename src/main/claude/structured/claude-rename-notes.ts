@@ -1,8 +1,16 @@
 import { openClaudeStreamJsonConnection } from '../claude-stream-json-connection'
-import type { ClaudeStreamJsonConnection } from '../claude-stream-json-connection'
+import type {
+  ClaudeStreamJsonConnection,
+  ClaudeStreamJsonConnectionHandlers,
+  ClaudeStreamJsonLaunch
+} from '../claude-stream-json-connection'
 import { rewriteClaudeRenameNoteFrames } from '../conversation-naming/claude-rename-note'
 
-type OpenClaudeConnection = typeof openClaudeStreamJsonConnection
+// Why: two arguments only, so the kept-agent opener (claudeChatConnectionOpener) can be wrapped too.
+type OpenClaudeConnection = (
+  launch: ClaudeStreamJsonLaunch,
+  handlers: ClaudeStreamJsonConnectionHandlers
+) => Promise<ClaudeStreamJsonConnection>
 
 /**
  * The connection opener for a structured Claude session, with tab-rename note frames rewritten (see
@@ -14,10 +22,10 @@ export function openClaudeWithRenameNotes(
   launch: { readonly providerSessionId: string | null }
 ): OpenClaudeConnection {
   const openConnection = open ?? openClaudeStreamJsonConnection
-  return async (spec, handlers = {}, ...rest) => {
+  return async (spec, handlers) => {
     const onMessage = handlers.onMessage
     if (!onMessage) {
-      return await openConnection(spec, handlers, ...rest)
+      return await openConnection(spec, handlers)
     }
     // Why: frames that arrive before open resolves pass through unchanged, as they did when the
     // rewrite read the attempt's connection, which is also set only once open resolves.
@@ -30,8 +38,7 @@ export function openClaudeWithRenameNotes(
           rewriteClaudeRenameNoteFrames(connection, message, launch.providerSessionId).forEach(
             onMessage
           )
-      },
-      ...rest
+      }
     )
     connection = opened
     return opened
