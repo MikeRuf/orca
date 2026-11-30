@@ -1,5 +1,6 @@
 import { lazyZodSchema } from '../../../schema/lazy-zod-schema'
 import * as z from 'zod'
+import { isAgentSessionContextWindow } from '../agent-session-context-window'
 
 /** Freeze choices on acceptance; permission stays a launch setting. Strip unknown keys from free-form send/saved options. */
 export const AgentSessionExecutionOptionsSchema = lazyZodSchema(() =>
@@ -9,7 +10,8 @@ export const AgentSessionExecutionOptionsSchema = lazyZodSchema(() =>
     personality: z.string().min(1).max(64).optional(),
     fastMode: z.enum(['true', 'false']).optional(),
     serviceTier: z.string().min(1).max(64).optional(),
-    interactionMode: z.enum(['default', 'plan']).optional()
+    interactionMode: z.enum(['default', 'plan']).optional(),
+    contextWindow: z.string().refine(isAgentSessionContextWindow).optional()
   })
 )
 
