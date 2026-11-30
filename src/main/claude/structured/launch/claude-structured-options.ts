@@ -1,4 +1,5 @@
 import { ClaudeControlRequestError } from '../../sdk-transport/claude-agent-sdk-control-requests'
+import { keptClaudeAgentRelay } from '../../relay/claude-kept-agent-connection'
 import {
   AgentSessionOptionRejectedError,
   ClaudeEffortValidationError
@@ -50,7 +51,9 @@ export function claudeModelTransitionRestart(
     ) {
       return true
     }
+    // A kept agent takes a model pick live (set_model); it is never replaced for one.
     return Boolean(
+      !keptClaudeAgentRelay(session.connection) &&
       model !== undefined &&
       model !== session.launchIntent?.model &&
       requested !== undefined &&

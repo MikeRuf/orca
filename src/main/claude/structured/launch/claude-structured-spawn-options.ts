@@ -31,6 +31,8 @@ export type ClaudeStructuredSpawnOptions = {
   fastModeAtStart: boolean
   /** The chat's window pick as launched; absent leaves it to the settings files. */
   contextWindow?: string
+  /** The chat was saved in Plan; a kept agent may still be in it. */
+  savedPlan: boolean
 } & Partial<Pick<ClaudeSession, 'cliFlag' | 'flagSettingsControl'>>
 
 /** Pass SDK-valid saved choices through; let the installed CLI reject unsupported values. */
@@ -86,7 +88,8 @@ export function claudeStructuredSpawnOptions(input: {
     sdkOptions,
     options,
     fastModeAtStart,
-    ...(windowTokens !== null ? { contextWindow } : {})
+    ...(windowTokens !== null ? { contextWindow } : {}),
+    savedPlan: input.saved?.interactionMode === 'plan'
   }
 }
 
@@ -103,6 +106,7 @@ export function adoptClaudeStructuredSpawnOptions(
     | 'translator'
     | 'launchIntent'
     | 'fastModeAtStart'
+    | 'savedPlan'
     | 'appliedInputOptions'
     | 'cliFlag'
     | 'flagSettingsControl'
@@ -121,6 +125,7 @@ export function adoptClaudeStructuredSpawnOptions(
     ...(spawn.contextWindow ? { contextWindow: spawn.contextWindow } : {})
   }
   session.fastModeAtStart = spawn.fastModeAtStart
+  session.savedPlan = spawn.savedPlan
   session.cliFlag = spawn.cliFlag
   session.flagSettingsControl = spawn.flagSettingsControl
   session.promptSuggestionPause = spawn.sdkOptions.promptSuggestions
