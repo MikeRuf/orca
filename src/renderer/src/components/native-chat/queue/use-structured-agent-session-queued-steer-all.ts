@@ -1,7 +1,7 @@
 // Cmd/Ctrl+Enter on an empty composer steers every queued card that can (feat/steer-all-queued).
 // Its own module so use-structured-agent-session-queued-messages.ts stays under its line cap.
 
-import { useCallback, useMemo, type RefObject } from 'react'
+import { useCallback, useMemo } from 'react'
 import type { AgentSessionSendResult } from '../../../../../shared/agent-session/agent-session-wire'
 import {
   steerableQueuedMessageCards,
@@ -22,13 +22,13 @@ export function useSteerAll(
   steerOrder: readonly QueuedMessageCard[],
   editingMessageId: string | undefined,
   held: {
-    inFlightRef: RefObject<Map<string, QueuedMessagesPendingAction>>
+    readInFlight: () => ReadonlyMap<string, QueuedMessagesPendingAction>
     inFlight: ReadonlyMap<string, QueuedMessagesPendingAction>
     run: QueuedRun
   }
 ): (() => boolean) | undefined {
   const { enabled, mutate } = args
-  const { inFlightRef, inFlight, run } = held
+  const { readInFlight, inFlight, run } = held
   const steerableIds = useMemo(
     () =>
       enabled
@@ -39,7 +39,7 @@ export function useSteerAll(
     [editingMessageId, enabled, steerOrder]
   )
   const steerAll = useCallback((): boolean => {
-    const messageIds = steerableIds.filter((messageId) => !inFlightRef.current.has(messageId))
+    const messageIds = steerableIds.filter((messageId) => !readInFlight().has(messageId))
     if (messageIds.length === 0) {
       return false
     }
@@ -57,6 +57,6 @@ export function useSteerAll(
       }
     })
     return true
-  }, [inFlightRef, mutate, run, steerableIds])
+  }, [mutate, readInFlight, run, steerableIds])
   return steerableIds.some((messageId) => !inFlight.has(messageId)) ? steerAll : undefined
 }
