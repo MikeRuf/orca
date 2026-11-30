@@ -10,9 +10,9 @@ import { signInToClaudeAccount } from '@/lib/provider-accounts/claude-account-si
 import { handleRunningClaudeSessionsAfterSwitch } from '@/lib/provider-accounts/claude-account-switch-sessions'
 import {
   fetchProviderAccountsSnapshot,
-  getProviderAccountsOwnerKey,
-  selectClaudeProviderAccount
+  getProviderAccountsOwnerKey
 } from '@/runtime/provider-accounts/observations/runtime-provider-accounts-client'
+import { selectClaudeProviderAccount } from '@/runtime/provider-accounts/observations/runtime-provider-account-selection'
 import { useAppStore } from '../../store'
 import { getClaudeAccountErrorDescription } from '@/lib/provider-accounts/provider-account-action-errors'
 import { buildClaudeAccountUsage, resolveClaudeChatAccountId } from './claude-account-usage-model'
