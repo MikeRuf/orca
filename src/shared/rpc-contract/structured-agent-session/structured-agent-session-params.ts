@@ -219,6 +219,11 @@ export const HandoffStatusParams = lazyZodSchema(() => z.object({ sessionId: Ses
 
 export const ProcessesParams = lazyZodSchema(() => z.object({ sessionId: SessionId }).strict())
 
+/** Null returns the chat to its project's account, or the current selection. */
+export const SetClaudeAccountParams = lazyZodSchema(() =>
+  z.object({ sessionId: SessionId, accountId: z.string().min(1).max(256).nullable() }).strict()
+)
+
 export const StopProcessParams = lazyZodSchema(() =>
   z.object({ sessionId: SessionId, pid: z.number().int().positive() }).strict()
 )
