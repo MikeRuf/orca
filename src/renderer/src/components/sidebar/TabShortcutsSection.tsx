@@ -23,6 +23,11 @@ import { openTabShortcut } from '@/lib/tab-shortcut-resolution'
 import { readCurrentTabLocation } from '@/lib/last-tab-toggle'
 import { FavoriteTabAppearanceDialog } from './FavoriteTabAppearanceDialog'
 import { FavoriteTabIcon } from './FavoriteTabIcon'
+import {
+  FavoriteTabHostIcon,
+  setShowFavoriteHosts,
+  useShowFavoriteHosts
+} from './FavoriteTabHostIcon'
 import { FavoriteTabsSortableList } from './FavoriteTabsSortableList'
 import { FavoriteTabWaitingMark } from './FavoriteTabWaitingMark'
 import { getSidebarSurfaceProps } from './project-sidebar-surface-style'
@@ -73,6 +78,7 @@ function ShortcutRow({
           >
             {favorite ? <FavoriteTabIcon shown={shown} /> : null}
             <TabShortcutRowLabel shown={shown} />
+            {favorite ? <FavoriteTabHostIcon shortcut={shortcut} /> : null}
             {favorite ? <FavoriteTabWaitingMark favorite={shortcut} /> : null}
           </button>
         </ContextMenuTrigger>
@@ -94,6 +100,7 @@ function ShortcutRow({
               )}
             </ContextMenuItem>
           ) : null}
+          {favorite ? <ShowHostsMenuItem /> : null}
           {isFavorite ? (
             <ContextMenuItem onSelect={() => removeFavoriteTab(shortcut)}>
               {translate('auto.components.tabShortcuts.removeFavorite', 'Remove from Favorites')}
@@ -117,6 +124,18 @@ function ShortcutRow({
   )
 }
 
+/** Turns the host icons on or off for every favorite at once. */
+function ShowHostsMenuItem(): React.JSX.Element {
+  const show = useShowFavoriteHosts()
+  return (
+    <ContextMenuItem onSelect={() => setShowFavoriteHosts(!show)}>
+      {show
+        ? translate('auto.components.tabShortcuts.hideHosts', 'Hide where tabs run')
+        : translate('auto.components.tabShortcuts.showHosts', 'Show where tabs run')}
+    </ContextMenuItem>
+  )
+}
+
 function ShortcutSection({
   title,
   open,
@@ -134,17 +153,25 @@ function ShortcutSection({
 }): React.JSX.Element {
   return (
     <Collapsible open={open} onOpenChange={onOpenChange}>
-      <CollapsibleTrigger asChild>
-        <button
-          type="button"
-          className="flex w-full items-center gap-1 px-2 py-1 text-left text-[11px] font-semibold uppercase tracking-wide text-worktree-sidebar-foreground/50 hover:text-worktree-sidebar-foreground/80"
-        >
-          <ChevronRight className={cn('size-3 transition-transform', open && 'rotate-90')} />
-          {favorite ? <Star className="size-3" /> : null}
-          <span className="flex-1">{title}</span>
-          <span className="font-normal normal-case">{rows.length || ''}</span>
-        </button>
-      </CollapsibleTrigger>
+      {/* The Favorites header carries the host-icon switch too, for a list with no rows yet. */}
+      <ContextMenu>
+        <ContextMenuTrigger asChild disabled={!favorite}>
+          <CollapsibleTrigger asChild>
+            <button
+              type="button"
+              className="flex w-full items-center gap-1 px-2 py-1 text-left text-[11px] font-semibold uppercase tracking-wide text-worktree-sidebar-foreground/50 hover:text-worktree-sidebar-foreground/80"
+            >
+              <ChevronRight className={cn('size-3 transition-transform', open && 'rotate-90')} />
+              {favorite ? <Star className="size-3" /> : null}
+              <span className="flex-1">{title}</span>
+              <span className="font-normal normal-case">{rows.length || ''}</span>
+            </button>
+          </CollapsibleTrigger>
+        </ContextMenuTrigger>
+        <ContextMenuContent>
+          <ShowHostsMenuItem />
+        </ContextMenuContent>
+      </ContextMenu>
       <CollapsibleContent>
         <div className="flex flex-col gap-px pb-1">
           {rows.length === 0 ? (
