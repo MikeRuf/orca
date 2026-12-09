@@ -8,6 +8,11 @@ import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
+  ContextMenuRadioGroup,
+  ContextMenuRadioItem,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
   ContextMenuTrigger
 } from '@/components/ui/context-menu'
 import {
@@ -24,9 +29,11 @@ import { readCurrentTabLocation } from '@/lib/last-tab-toggle'
 import { FavoriteTabAppearanceDialog } from './FavoriteTabAppearanceDialog'
 import { FavoriteTabIcon } from './FavoriteTabIcon'
 import {
+  FAVORITE_HOST_ICON_POSITIONS,
   FavoriteTabHostIcon,
-  setShowFavoriteHosts,
-  useShowFavoriteHosts
+  setFavoriteHostIconPosition,
+  useFavoriteHostIconPosition,
+  type FavoriteHostIconPosition
 } from './FavoriteTabHostIcon'
 import { FavoriteTabsSortableList } from './FavoriteTabsSortableList'
 import { FavoriteTabWaitingMark } from './FavoriteTabWaitingMark'
@@ -76,10 +83,13 @@ function ShortcutRow({
               !live && 'opacity-50'
             )}
           >
+            {favorite ? <FavoriteTabHostIcon shortcut={shortcut} slot="start" /> : null}
             {favorite ? <FavoriteTabIcon shown={shown} /> : null}
+            {favorite ? <FavoriteTabHostIcon shortcut={shortcut} slot="after-icon" /> : null}
             <TabShortcutRowLabel shown={shown} />
-            {favorite ? <FavoriteTabHostIcon shortcut={shortcut} /> : null}
             {favorite ? <FavoriteTabWaitingMark favorite={shortcut} /> : null}
+            {/* Last, after the waiting mark, so the host icons form one column. */}
+            {favorite ? <FavoriteTabHostIcon shortcut={shortcut} slot="end" /> : null}
           </button>
         </ContextMenuTrigger>
         <ContextMenuContent>
@@ -124,15 +134,37 @@ function ShortcutRow({
   )
 }
 
-/** Turns the host icons on or off for every favorite at once. */
+const HOST_ICON_POSITION_LABELS: Record<FavoriteHostIconPosition, () => string> = {
+  off: () => translate('auto.components.tabShortcuts.hostIconOff', 'Off'),
+  start: () => translate('auto.components.tabShortcuts.hostIconStart', 'Far left'),
+  'after-icon': () =>
+    translate('auto.components.tabShortcuts.hostIconAfterIcon', 'Right of the tab icon'),
+  end: () => translate('auto.components.tabShortcuts.hostIconEnd', 'Far right')
+}
+
+/** One setting for every favorite: whether and where each row shows its host's icon. */
 function ShowHostsMenuItem(): React.JSX.Element {
-  const show = useShowFavoriteHosts()
+  const position = useFavoriteHostIconPosition()
   return (
-    <ContextMenuItem onSelect={() => setShowFavoriteHosts(!show)}>
-      {show
-        ? translate('auto.components.tabShortcuts.hideHosts', 'Hide where tabs run')
-        : translate('auto.components.tabShortcuts.showHosts', 'Show where tabs run')}
-    </ContextMenuItem>
+    <ContextMenuSub>
+      <ContextMenuSubTrigger>
+        {translate('auto.components.tabShortcuts.hostIconMenu', 'Host icon on all favorites')}
+      </ContextMenuSubTrigger>
+      <ContextMenuSubContent>
+        <ContextMenuRadioGroup
+          value={position}
+          onValueChange={(value) =>
+            setFavoriteHostIconPosition(value as FavoriteHostIconPosition)
+          }
+        >
+          {FAVORITE_HOST_ICON_POSITIONS.map((option) => (
+            <ContextMenuRadioItem key={option} value={option}>
+              {HOST_ICON_POSITION_LABELS[option]()}
+            </ContextMenuRadioItem>
+          ))}
+        </ContextMenuRadioGroup>
+      </ContextMenuSubContent>
+    </ContextMenuSub>
   )
 }
 

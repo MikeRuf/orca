@@ -14,15 +14,39 @@ import { useHostSectionAppearance } from './worktree-list/host-appearance/host-s
 import { readableTextColor } from './worktree-list/host-appearance/host-section-appearance'
 import { HOST_ICONS } from './worktree-list/host-appearance/host-section-look-ui'
 
-// On or off for the whole Favorites list; this desktop's display choice, like the list itself.
-const SHOW_KEY = 'orca.favoriteTabs.showHost.v1'
+/** Where the host icon sits in every favorite row, or off. */
+export type FavoriteHostIconPosition = 'off' | 'start' | 'after-icon' | 'end'
+export const FAVORITE_HOST_ICON_POSITIONS: readonly FavoriteHostIconPosition[] = [
+  'off',
+  'start',
+  'after-icon',
+  'end'
+]
+
+// One setting for the whole Favorites list (a per-row choice would make rows disagree), kept in
+// this desktop's storage like the list itself. v1 stored only on/off; on meant the far right.
+const POSITION_KEY = 'orca.favoriteTabs.hostIcon.v2'
+const LEGACY_SHOW_KEY = 'orca.favoriteTabs.showHost.v1'
 const listeners = new Set<() => void>()
 
-function readShow(): boolean {
+export function parseFavoriteHostIconPosition(
+  stored: string | null,
+  legacyShow: string | null
+): FavoriteHostIconPosition {
+  if (FAVORITE_HOST_ICON_POSITIONS.includes(stored as FavoriteHostIconPosition)) {
+    return stored as FavoriteHostIconPosition
+  }
+  return legacyShow === '1' ? 'end' : 'off'
+}
+
+function readPosition(): FavoriteHostIconPosition {
   try {
-    return window.localStorage.getItem(SHOW_KEY) === '1'
+    return parseFavoriteHostIconPosition(
+      window.localStorage.getItem(POSITION_KEY),
+      window.localStorage.getItem(LEGACY_SHOW_KEY)
+    )
   } catch {
-    return false
+    return 'off'
   }
 }
 
@@ -31,13 +55,13 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener)
 }
 
-export function useShowFavoriteHosts(): boolean {
-  return useSyncExternalStore(subscribe, readShow, readShow)
+export function useFavoriteHostIconPosition(): FavoriteHostIconPosition {
+  return useSyncExternalStore(subscribe, readPosition, readPosition)
 }
 
-export function setShowFavoriteHosts(show: boolean): void {
+export function setFavoriteHostIconPosition(position: FavoriteHostIconPosition): void {
   try {
-    window.localStorage.setItem(SHOW_KEY, show ? '1' : '0')
+    window.localStorage.setItem(POSITION_KEY, position)
   } catch {
     // Blocked storage: nothing to remember it in.
   }
@@ -83,11 +107,18 @@ function useFavoriteHost(shortcut: TabShortcut): { hostId: string; label: string
  * Where a favorite runs: the icon and header color chosen for its host under "Color and icon…" in
  * the host's sidebar header, so a favorite matches its branch at a glance.
  */
-export function FavoriteTabHostIcon({ shortcut }: { shortcut: TabShortcut }): React.JSX.Element | null {
-  const show = useShowFavoriteHosts()
+export function FavoriteTabHostIcon({
+  shortcut,
+  slot
+}: {
+  shortcut: TabShortcut
+  /** The row position this instance stands in; it renders only when the setting picks it. */
+  slot: Exclude<FavoriteHostIconPosition, 'off'>
+}): React.JSX.Element | null {
+  const position = useFavoriteHostIconPosition()
   const host = useFavoriteHost(shortcut)
   const appearance = useHostSectionAppearance()
-  if (!show || !host) {
+  if (position !== slot || !host) {
     return null
   }
   const look = appearance.hosts[host.hostId]
