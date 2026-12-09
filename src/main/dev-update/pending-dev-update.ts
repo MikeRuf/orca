@@ -12,19 +12,19 @@ import {
 const MARKER_POLL_MS = 15_000
 const QUIT_WAIT_SECONDS = 300
 
-function markerPath(): string | null {
+export function pendingDevUpdateMarkerPath(): string | null {
   const localAppData = process.env.LOCALAPPDATA
   return process.platform === 'win32' && localAppData
     ? path.join(localAppData, 'orca-win-build', 'pending-update.json')
     : null
 }
 
-function runningCommit(): string {
+export function runningDevBuildCommit(): string {
   return typeof ORCA_BUILD_COMMIT === 'string' ? ORCA_BUILD_COMMIT.toLowerCase() : ''
 }
 
 export function readPendingDevUpdate(): PendingDevUpdate | null {
-  const file = markerPath()
+  const file = pendingDevUpdateMarkerPath()
   if (!file || !existsSync(file)) {
     return null
   }
@@ -38,7 +38,7 @@ export function readPendingDevUpdate(): PendingDevUpdate | null {
     if (!existsSync(installer)) {
       return null
     }
-    const running = runningCommit()
+    const running = runningDevBuildCommit()
     // An unknown running commit cannot be compared; offering an install then could loop forever.
     if (!/^[0-9a-f]{7,40}$/.test(running) || /^0+$/.test(running)) {
       return null
@@ -118,7 +118,10 @@ export function launchPendingDevUpdateInstall(): boolean {
     return false
   }
   const installDir = path.dirname(process.execPath)
-  const log = path.join(path.dirname(markerPath() ?? pending.installer), 'install.log')
+  const log = path.join(
+    path.dirname(pendingDevUpdateMarkerPath() ?? pending.installer),
+    'install.log'
+  )
   const script = [
     `$log = ${quotePowerShell(log)}`,
     `"$(Get-Date -Format s) waiting for Orca (pid ${process.pid}) to quit" | Out-File $log -Append`,
@@ -171,7 +174,7 @@ let watching = false
 
 /** Re-reads the note on change and tells every window and the tray menu. */
 export function startPendingDevUpdateWatch(onChange: () => void): () => void {
-  const file = markerPath()
+  const file = pendingDevUpdateMarkerPath()
   if (!file || watching) {
     return () => {}
   }
