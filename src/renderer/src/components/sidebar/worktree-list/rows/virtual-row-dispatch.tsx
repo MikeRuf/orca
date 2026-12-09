@@ -35,6 +35,7 @@ import type { SectionHeaderRowContext } from './section-header-row-context'
 import type { WorktreeRowDragState } from '../drag/row-state'
 import { getProjectSidebarSurfaceProps } from '../../project-sidebar-surface-style'
 import type { Translate } from '@/i18n/use-translate'
+import type { HostSectionLook } from '../host-appearance/host-section-appearance'
 
 export type WorktreeVirtualRowContext = {
   dragUnitsByRow: ReadonlyMap<number, { identity: string }>
@@ -351,17 +352,120 @@ export function renderActiveFamilyBackdrops(
   return backdrops.length > 0 ? backdrops : null
 }
 
+// Each row's host section: the index of the host header above it, or -1 (host headers and the
+// rows listed before any host). Host sections are contiguous and follow the global rows.
+const hostOwnerCache = new WeakMap<readonly RenderRow[], Int32Array>()
+
+function hostOwnerIndexes(rows: readonly RenderRow[]): Int32Array {
+  const cached = hostOwnerCache.get(rows)
+  if (cached) {
+    return cached
+  }
+  const owners = new Int32Array(rows.length).fill(-1)
+  let owner = -1
+  for (let i = 0; i < rows.length; i += 1) {
+    if (rows[i].type === 'host-header') {
+      owner = i
+    } else {
+      owners[i] = owner
+    }
+  }
+  hostOwnerCache.set(rows, owners)
+  return owners
+}
+
+function branchColorAt(
+  ctx: WorktreeVirtualRowContext,
+  owners: Int32Array,
+  index: number,
+  looks: Readonly<Record<string, HostSectionLook>>
+): string | undefined {
+  const owner = owners[index] ?? -1
+  const header = owner >= 0 ? ctx.renderRows[owner] : undefined
+  return header?.type === 'host-header' ? looks[header.hostId]?.branch : undefined
+}
+
+/**
+ * One continuous band per visible host branch, behind its rows, like the active-family backdrop:
+ * per-row backgrounds would show seams between virtual rows.
+ */
+function renderHostBranchBackdrops(
+  ctx: WorktreeVirtualRowContext,
+  virtualItems: readonly VirtualItem[],
+  owners: Int32Array,
+  looks: Readonly<Record<string, HostSectionLook>>
+): React.JSX.Element[] {
+  const bands: React.JSX.Element[] = []
+  let first: VirtualItem | null = null
+  let last: VirtualItem | null = null
+  let color: string | undefined
+  let owner = -1
+  const flush = (): void => {
+    if (first && last && color) {
+      bands.push(
+        <div
+          key={`host-branch:${owner}:${first.index}`}
+          aria-hidden="true"
+          data-host-branch-backdrop=""
+          className="pointer-events-none absolute top-0 left-0 right-0"
+          style={{
+            height: Math.max(0, last.end - first.start),
+            transform: getVirtualRowTransform(first.start),
+            backgroundColor: color
+          }}
+        />
+      )
+    }
+    first = null
+    last = null
+  }
+  for (const vItem of virtualItems) {
+    const itemOwner = owners[vItem.index] ?? -1
+    const itemColor = branchColorAt(ctx, owners, vItem.index, looks)
+    if (itemOwner !== owner || itemColor !== color || !itemColor) {
+      flush()
+      owner = itemOwner
+      color = itemColor
+    }
+    if (itemColor) {
+      first ??= vItem
+      last = vItem
+    }
+  }
+  flush()
+  return bands
+}
+
 export function renderWorktreeVirtualRows(
   ctx: WorktreeVirtualRowContext,
   virtualItems: readonly VirtualItem[],
-  t?: Translate
+  t?: Translate,
+  hostLooks: Readonly<Record<string, HostSectionLook>> = {}
 ): React.JSX.Element {
+  const owners = hostOwnerIndexes(ctx.renderRows)
   return (
     <>
+      {renderHostBranchBackdrops(ctx, virtualItems, owners, hostLooks)}
       {renderActiveFamilyBackdrops(ctx, virtualItems)}
       {virtualItems.map((vItem) => {
         const row = ctx.renderRows[vItem.index]
-        return row ? renderWorktreeVirtualRow(ctx, row, vItem, t) : null
+        if (!row) {
+          return null
+        }
+        const rendered = renderWorktreeVirtualRow(ctx, row, vItem, t)
+        const branch = branchColorAt(ctx, owners, vItem.index, hostLooks)
+        // Sticky project headers and cut-out rings paint the sidebar color; inside a colored
+        // branch that color is the branch's, so they blend in instead of striping it.
+        return branch && rendered ? (
+          <div
+            key={vItem.key}
+            style={{ display: 'contents', ['--worktree-sidebar' as string]: branch }}
+          >
+            {rendered}
+          </div>
+        ) : (
+          rendered
+        )
       })}
     </>
   )
