@@ -72,13 +72,21 @@ export function FavoriteTabIcon({ shown }: { shown: TabShortcut }): React.JSX.El
       return
     }
     let current = true
-    void loadIcon(shown.worktreeId, worktreePath, slug).then((next) => {
-      if (current) {
-        setUrl(next)
-      }
-    })
+    const load = (): void => {
+      void loadIcon(shown.worktreeId, worktreePath, slug).then((next) => {
+        if (current) {
+          setUrl(next)
+        }
+      })
+    }
+    load()
+    // An icon rewritten in place keeps its path, so nothing above changes and the row would show
+    // the first picture until it remounted (2026-12-10). Ask again once the cache entry is stale;
+    // an unchanged data URL is the same string, so this re-renders only when the picture changed.
+    const timer = setInterval(load, CACHE_MS + 1_000)
     return () => {
       current = false
+      clearInterval(timer)
     }
   }, [shown.worktreeId, worktreePath, slug])
   if (!url) {
