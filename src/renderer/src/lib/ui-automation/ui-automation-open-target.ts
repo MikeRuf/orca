@@ -87,6 +87,10 @@ export function historyRow(sessionId: string): HTMLElement | null {
 
 async function openHistory(sessionId: string): Promise<UiOpenResult> {
   const state = useAppStore.getState()
+  // The Settings page replaces the layout that holds the right panel, so leave it first.
+  if (state.activeView === 'settings') {
+    state.closeSettingsPage()
+  }
   state.setRightSidebarOpen(true)
   state.setRightSidebarTab('vault')
   // The list is virtualized: ask it to scroll to the session first, once it has mounted.

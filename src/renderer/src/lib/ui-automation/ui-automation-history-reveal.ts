@@ -12,7 +12,7 @@ type HistoryList = { rows: readonly HistoryRow[]; scrollToIndex: (index: number)
 
 let list: HistoryList | null = null
 
-// A history target may name the row (vault id), the agent's own session id (Claude's, which
+// A history target may name the vault entry (session.id), the agent's own session id (Claude's, which
 // CLAUDE_CODE_SESSION_ID holds) or the Orca chat id (ORCA_AGENT_SESSION_ID); agents know the last two.
 function rowIndex(rows: readonly HistoryRow[], id: string): number {
   return rows.findIndex(
@@ -24,10 +24,11 @@ function rowIndex(rows: readonly HistoryRow[], id: string): number {
   )
 }
 
-/** The row's own id (data-ai-vault-session-id) for any of a session's ids, or null when not listed. */
+/** The id a row carries in data-ai-vault-session-id, for any of a session's ids, or null when not listed. */
 export function historyRowId(id: string): string | null {
   const index = list ? rowIndex(list.rows, id) : -1
-  return index === -1 ? null : (list?.rows[index]?.session?.id ?? null)
+  // AiVaultVirtualRow writes session.sessionId into data-ai-vault-session-id, not session.id.
+  return index === -1 ? null : (list?.rows[index]?.session?.sessionId ?? null)
 }
 
 /** True when the list holds the session and scrolled to it, false when it does not, null with no list. */

@@ -115,6 +115,13 @@ export async function sendCommand(
       })
       .join('\n')
   )
+  // A script needs to tell "no window could do it" from success; one window doing it is enough.
+  const succeeded = response.result.answers.some(
+    (answer) => answer.ok && (answer.result as { found?: boolean } | undefined)?.found !== false
+  )
+  if (!succeeded) {
+    process.exitCode = 1
+  }
 }
 
 type InspectTab = { label: string; type: string; target: string; active?: boolean; shown?: boolean }
