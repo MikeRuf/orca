@@ -23201,6 +23201,9 @@
           "session": "Sitzung"
         },
         "stillFailing": "Nach dem erneuten Verbinden weiterhin fehlerhaft."
+      },
+      "chatLinks": {
+        "notOpen": "Dieser Chat ist in keinem Workspace geöffnet"
       }
     },
     "tab": {

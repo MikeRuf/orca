@@ -22888,6 +22888,9 @@
           "session": "工作階段"
         },
         "stillFailing": "重新連線後仍然失敗。"
+      },
+      "chatLinks": {
+        "notOpen": "該聊天未在任何工作區中開啟"
       }
     },
     "tab": {

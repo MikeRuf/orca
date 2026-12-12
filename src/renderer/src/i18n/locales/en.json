@@ -23254,6 +23254,9 @@
         "sampleCall": "Sample call",
         "sampleNote": "Starts a real run",
         "send": "Send"
+      },
+      "chatLinks": {
+        "notOpen": "That chat isn't open in any workspace"
       }
     },
     "tab": {

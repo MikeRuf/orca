@@ -23201,6 +23201,9 @@
       "explicitChatWslRunAsHost": "{{distro}} dağıtımını ana bilgisayar olarak çalıştır",
       "signIn": {
         "title": "Sohbete başlamak için {{agent}} oturumunuzu açın"
+      },
+      "chatLinks": {
+        "notOpen": "Bu sohbet hiçbir çalışma alanında açık değil"
       }
     },
     "tab": {

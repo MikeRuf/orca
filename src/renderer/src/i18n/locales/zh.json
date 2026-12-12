@@ -22073,7 +22073,10 @@
       "htmlView": "HTML 视图",
       "htmlViewCode": "代码",
       "htmlViewPreview": "预览",
-      "htmlViewPreviewWaiting": "此代码块完成后即可预览"
+      "htmlViewPreviewWaiting": "此代码块完成后即可预览",
+      "chatLinks": {
+        "notOpen": "该聊天未在任何工作区中打开"
+      }
     },
     "tab": {
       "bar": {

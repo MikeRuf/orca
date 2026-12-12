@@ -24327,7 +24327,10 @@
         "reviewChanges_other": "Revisar {{count}} mudanças",
         "reviewChanges_many": "Revisar {{count}} mudanças"
       },
-      "tookOver": "Assumiu {{workspace}}"
+      "tookOver": "Assumiu {{workspace}}",
+      "chatLinks": {
+        "notOpen": "Esse chat não está aberto em nenhum espaço de trabalho"
+      }
     },
     "tab": {
       "bar": {

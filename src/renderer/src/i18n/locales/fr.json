@@ -23044,6 +23044,9 @@
           "session": "Session"
         },
         "stillFailing": "Échoue toujours après la reconnexion."
+      },
+      "chatLinks": {
+        "notOpen": "Ce chat n'est ouvert dans aucun espace de travail"
       }
     },
     "tab": {

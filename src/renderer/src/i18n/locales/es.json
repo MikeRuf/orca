@@ -22676,6 +22676,9 @@
           "session": "Sesión"
         },
         "stillFailing": "Sigue fallando tras reconectar."
+      },
+      "chatLinks": {
+        "notOpen": "Ese chat no está abierto en ningún espacio de trabajo"
       }
     },
     "tab": {
