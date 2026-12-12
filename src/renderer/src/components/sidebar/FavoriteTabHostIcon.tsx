@@ -130,8 +130,16 @@ export function FavoriteTabHostIcon({
         <span
           data-favorite-tab-host={host.hostId}
           aria-label={host.label}
-          className="inline-flex size-4 shrink-0 items-center justify-center self-center rounded-sm"
-          style={color ? { backgroundColor: color, color: readableTextColor(color) } : undefined}
+          className="favorite-tab-host-chip inline-flex size-4 shrink-0 items-center justify-center self-center rounded-sm"
+          style={
+            color
+              ? ({
+                  backgroundColor: color,
+                  color: readableTextColor(color),
+                  '--favorite-host-chip-fg': readableTextColor(color)
+                } as React.CSSProperties)
+              : undefined
+          }
         >
           <Icon className={color ? 'size-3' : 'size-3 text-worktree-sidebar-foreground/50'} />
         </span>
