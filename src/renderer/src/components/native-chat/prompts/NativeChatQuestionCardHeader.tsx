@@ -58,9 +58,12 @@ export function NativeChatQuestionCardHeader({
       className="flex min-h-9 shrink-0 flex-wrap items-start gap-1.5 bg-primary/9 py-2 pr-1.5 pl-3.5 text-xs font-semibold text-foreground [&_button:focus-visible]:ring-0 [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-foreground/45 [&_button:focus-visible]:outline-solid"
     >
       <MessageCircleQuestionMark aria-hidden className="mt-0.5 size-3.5 shrink-0 text-primary" />
+      {/* Why: the question is what the person must read to answer, so it gets the room and the
+          options scroll. A 2-line cap left a long question as a sliver with its own scrollbar
+          above tall option tiles. Floor 8 lines keeps the dock fitter from squeezing it first. */}
       <div
-        data-native-chat-dock-floor-lines={2}
-        className="native-chat-question-card-question min-h-[1lh] min-w-[min(24ch,calc(100%-var(--spacing)*5))] flex-1 overflow-y-auto text-[length:calc(var(--text-sm)*15/13)] leading-snug font-semibold text-foreground scrollbar-sleek max-h-[4lh] [[data-native-chat-dock-fit~=card]_&]:max-h-[2lh]"
+        data-native-chat-dock-floor-lines={8}
+        className="native-chat-question-card-question min-h-[1lh] min-w-[min(24ch,calc(100%-var(--spacing)*5))] flex-1 overflow-y-auto text-[length:calc(var(--text-sm)*15/13)] leading-snug font-semibold text-foreground scrollbar-sleek max-h-[45vh] [[data-native-chat-dock-fit~=card]_&]:max-h-[max(8lh,30vh)]"
       >
         <div data-native-chat-dock-content data-testid="native-chat-question-card-title">
           {question}
