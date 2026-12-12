@@ -8,6 +8,11 @@ import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
+  ContextMenuRadioGroup,
+  ContextMenuRadioItem,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
   ContextMenuTrigger
 } from '@/components/ui/context-menu'
 import {
@@ -23,6 +28,13 @@ import { openTabShortcut } from '@/lib/tab-shortcut-resolution'
 import { readCurrentTabLocation } from '@/lib/last-tab-toggle'
 import { FavoriteTabAppearanceDialog } from './FavoriteTabAppearanceDialog'
 import { FavoriteTabIcon } from './FavoriteTabIcon'
+import {
+  FAVORITE_HOST_ICON_POSITIONS,
+  FavoriteTabHostIcon,
+  setFavoriteHostIconPosition,
+  useFavoriteHostIconPosition,
+  type FavoriteHostIconPosition
+} from './FavoriteTabHostIcon'
 import { FavoriteTabsSortableList } from './FavoriteTabsSortableList'
 import { FavoriteTabWaitingMark } from './FavoriteTabWaitingMark'
 import { getSidebarSurfaceProps } from './project-sidebar-surface-style'
@@ -71,9 +83,13 @@ function ShortcutRow({
               !live && 'opacity-50'
             )}
           >
+            {favorite ? <FavoriteTabHostIcon shortcut={shortcut} slot="start" /> : null}
             {favorite ? <FavoriteTabIcon shown={shown} /> : null}
+            {favorite ? <FavoriteTabHostIcon shortcut={shortcut} slot="after-icon" /> : null}
             <TabShortcutRowLabel shown={shown} />
             {favorite ? <FavoriteTabWaitingMark favorite={shortcut} /> : null}
+            {/* Last, after the waiting mark, so the host icons form one column. */}
+            {favorite ? <FavoriteTabHostIcon shortcut={shortcut} slot="end" /> : null}
           </button>
         </ContextMenuTrigger>
         <ContextMenuContent>
@@ -94,6 +110,7 @@ function ShortcutRow({
               )}
             </ContextMenuItem>
           ) : null}
+          {favorite ? <ShowHostsMenuItem /> : null}
           {isFavorite ? (
             <ContextMenuItem onSelect={() => removeFavoriteTab(shortcut)}>
               {translate('auto.components.tabShortcuts.removeFavorite', 'Remove from Favorites')}
@@ -117,6 +134,40 @@ function ShortcutRow({
   )
 }
 
+const HOST_ICON_POSITION_LABELS: Record<FavoriteHostIconPosition, () => string> = {
+  off: () => translate('auto.components.tabShortcuts.hostIconOff', 'Off'),
+  start: () => translate('auto.components.tabShortcuts.hostIconStart', 'Far left'),
+  'after-icon': () =>
+    translate('auto.components.tabShortcuts.hostIconAfterIcon', 'Right of the tab icon'),
+  end: () => translate('auto.components.tabShortcuts.hostIconEnd', 'Far right')
+}
+
+/** One setting for every favorite: whether and where each row shows its host's icon. */
+function ShowHostsMenuItem(): React.JSX.Element {
+  const position = useFavoriteHostIconPosition()
+  return (
+    <ContextMenuSub>
+      <ContextMenuSubTrigger>
+        {translate('auto.components.tabShortcuts.hostIconMenu', 'Host icon on all favorites')}
+      </ContextMenuSubTrigger>
+      <ContextMenuSubContent>
+        <ContextMenuRadioGroup
+          value={position}
+          onValueChange={(value) =>
+            setFavoriteHostIconPosition(value as FavoriteHostIconPosition)
+          }
+        >
+          {FAVORITE_HOST_ICON_POSITIONS.map((option) => (
+            <ContextMenuRadioItem key={option} value={option}>
+              {HOST_ICON_POSITION_LABELS[option]()}
+            </ContextMenuRadioItem>
+          ))}
+        </ContextMenuRadioGroup>
+      </ContextMenuSubContent>
+    </ContextMenuSub>
+  )
+}
+
 function ShortcutSection({
   title,
   open,
@@ -134,17 +185,25 @@ function ShortcutSection({
 }): React.JSX.Element {
   return (
     <Collapsible open={open} onOpenChange={onOpenChange}>
-      <CollapsibleTrigger asChild>
-        <button
-          type="button"
-          className="flex w-full items-center gap-1 px-2 py-1 text-left text-[11px] font-semibold uppercase tracking-wide text-worktree-sidebar-foreground/50 hover:text-worktree-sidebar-foreground/80"
-        >
-          <ChevronRight className={cn('size-3 transition-transform', open && 'rotate-90')} />
-          {favorite ? <Star className="size-3" /> : null}
-          <span className="flex-1">{title}</span>
-          <span className="font-normal normal-case">{rows.length || ''}</span>
-        </button>
-      </CollapsibleTrigger>
+      {/* The Favorites header carries the host-icon switch too, for a list with no rows yet. */}
+      <ContextMenu>
+        <ContextMenuTrigger asChild disabled={!favorite}>
+          <CollapsibleTrigger asChild>
+            <button
+              type="button"
+              className="flex w-full items-center gap-1 px-2 py-1 text-left text-[11px] font-semibold uppercase tracking-wide text-worktree-sidebar-foreground/50 hover:text-worktree-sidebar-foreground/80"
+            >
+              <ChevronRight className={cn('size-3 transition-transform', open && 'rotate-90')} />
+              {favorite ? <Star className="size-3" /> : null}
+              <span className="flex-1">{title}</span>
+              <span className="font-normal normal-case">{rows.length || ''}</span>
+            </button>
+          </CollapsibleTrigger>
+        </ContextMenuTrigger>
+        <ContextMenuContent>
+          <ShowHostsMenuItem />
+        </ContextMenuContent>
+      </ContextMenu>
       <CollapsibleContent>
         <div className="flex flex-col gap-px pb-1">
           {rows.length === 0 ? (
