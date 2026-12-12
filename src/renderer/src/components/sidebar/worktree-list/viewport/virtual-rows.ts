@@ -2,10 +2,16 @@ import { defaultRangeExtractor } from '@tanstack/react-virtual'
 import type { Range, VirtualItem } from '@tanstack/react-virtual'
 import { PINNED_GROUP_KEY } from '../../../../../../shared/sidebar-list/sections/group-keys'
 import type { RenderRow } from '../listing/render-row'
+import { HOST_HEADER_CARD_HEIGHTS } from '../host-appearance/host-section-appearance'
+import { readHostHeaderSize } from '../host-appearance/host-section-appearance-store'
 
 export const GROUP_HEADER_ROW_HEIGHT = 28
-// Why: HostSectionHeader wraps its h-8 (32px) card in pt-1 (4px), so the row is 36px.
-export const HOST_HEADER_ROW_HEIGHT = 36
+// Why: HostSectionHeader wraps its card in pt-1 (4px), and the card's height follows the header
+// size setting (32, 40 or 48px). Host header slots come from this estimate, never from the DOM, so
+// a fixed 36 let every larger card overlap the row below it.
+export function getHostHeaderRowHeight(): number {
+  return HOST_HEADER_CARD_HEIGHTS[readHostHeaderSize()] + 4
+}
 export const WORKTREE_SIDEBAR_VIRTUAL_ROW_GAP = 0
 const SECONDARY_GROUP_HEADER_TOP_MARGIN = 4
 const IMPORTED_WORKTREES_LINE_ROW_HEIGHT = 36
@@ -32,7 +38,7 @@ export function estimateRenderRowSize(
   const row = rows[index]
   if (row?.type === 'host-header') {
     return (
-      HOST_HEADER_ROW_HEIGHT +
+      getHostHeaderRowHeight() +
       6 +
       (shouldUseHeaderTopSpacing({
         rows,
@@ -124,7 +130,9 @@ export function getStickyHeaderIndexes(rows: readonly RenderRow[]): number[] {
 }
 
 // Keep pinned host height in sync with HostSectionHeader; its group tier pins one pixel up.
-export const HOST_STICKY_PINNED_HEIGHT = HOST_HEADER_ROW_HEIGHT
+export function getHostStickyPinnedHeight(): number {
+  return getHostHeaderRowHeight()
+}
 
 export type ActiveStickyIndexes = {
   /** Pinned host card (tier 1), or null outside host sections. */
@@ -205,7 +213,7 @@ export function getActiveStickyIndexesForScroll(args: {
   })
   const groupIndex = resolveWithHandoff(
     groupIndexes,
-    hostIndex !== null ? HOST_STICKY_PINNED_HEIGHT : 0,
+    hostIndex !== null ? getHostStickyPinnedHeight() : 0,
     hostIndex === null
   )
 
