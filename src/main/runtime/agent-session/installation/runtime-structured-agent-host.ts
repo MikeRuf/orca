@@ -26,6 +26,7 @@ import {
   hostShellEnvironmentRevision
 } from '../environment/structured-agent-shell-environment'
 import { usageLimitAccountSources } from './usage-limit-account-usage'
+import { getRepoIdFromWorktreeId } from '../../../../shared/worktree/id'
 
 /** agy's saved accounts share one home, so a hold also reads which one a start would use. */
 function withSavedAccounts(sources: ReturnType<typeof usageLimitAccountSources>) {
@@ -46,7 +47,10 @@ export abstract class RuntimeStructuredAgentHost extends OrcaRuntimeWithStartTui
     return structuredAgentLaunchEnv(agent, settings, this.accounts.hostLaunchEnvFor(agent))
   }
 
-  protected structuredAgentCatalogDependencies(): StructuredAgentModelCatalogDeps {
+  // Also spread into the session host's deps, which is where the project's Claude account goes.
+  protected structuredAgentCatalogDependencies(): StructuredAgentModelCatalogDeps & {
+    resolveProjectClaudeAccountId: (workspaceId: string) => string | null
+  } {
     return {
       stateDirectory: getProfileUserDataPath(),
       // Resolve plain folder workspaces as well as git worktrees.
@@ -70,6 +74,8 @@ export abstract class RuntimeStructuredAgentHost extends OrcaRuntimeWithStartTui
       resolveCodexAccountKind: (home) =>
         resolveStructuredCodexAccountKind(home, this.requireStore().getSettings()),
       resolveAgentAccountHome: (agent) => this.resolveStructuredAgentAccountHome(agent, 'catalog'),
+      resolveProjectClaudeAccountId: (workspaceId) =>
+        this.requireStore().getRepo(getRepoIdFromWorktreeId(workspaceId))?.claudeAccountId ?? null,
       ...(this.prepareCodexCatalogProbeHomeFn
         ? { prepareCodexCatalogProbeHome: this.prepareCodexCatalogProbeHomeFn }
         : {})
