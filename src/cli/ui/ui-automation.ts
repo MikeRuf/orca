@@ -1,7 +1,7 @@
 import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
 import { getOptionalStringFlag, getRequiredStringFlag } from '../arguments/flags'
 import { printResult } from '../output/command-result-output'
-import { RuntimeClientError } from '../runtime/connection/types'
+import { RuntimeClientError, RuntimeRpcFailureError } from '../runtime/connection/types'
 import type { RuntimeWorktreeRecord } from '../../shared/worktree/catalog/runtime-worktree-contracts'
 import { resolveCurrentWorktreeSelector } from '../workspace-selection/workspace-selector'
 import {
@@ -52,13 +52,37 @@ async function linkTarget(ctx: HandlerContext): Promise<UiLinkTarget> {
   return spec
 }
 
+// The server's codes stay as the error code (scripts match on them); the message says what to do.
+function explainFailure(error: unknown, timeoutMs: number): unknown {
+  if (!(error instanceof RuntimeRpcFailureError)) {
+    return error
+  }
+  if (error.code === 'no_ui_window') {
+    return new RuntimeClientError(
+      'no_ui_window',
+      `No Orca window answered within ${timeoutMs} ms. Open the Orca desktop app (or a paired web client) on this server; a desktop app older than this server's build cannot answer either.`
+    )
+  }
+  if (error.code === 'method_not_found') {
+    return new RuntimeClientError(
+      'method_not_found',
+      'This Orca server predates UI automation (ui.automation.command); update it.'
+    )
+  }
+  return error
+}
+
 async function sendCommand(ctx: HandlerContext, params: UiAutomationCommandParams): Promise<void> {
   const timeoutMs = params.timeoutMs ?? DEFAULT_TIMEOUT_MS
-  const response = await ctx.client.call<UiAutomationCommandResult>(
-    'ui.automation.command',
-    { ...params, timeoutMs },
-    { timeoutMs: timeoutMs + 5000 }
-  )
+  const response = await ctx.client
+    .call<UiAutomationCommandResult>(
+      'ui.automation.command',
+      { ...params, timeoutMs },
+      { timeoutMs: timeoutMs + 5000 }
+    )
+    .catch((error: unknown) => {
+      throw explainFailure(error, timeoutMs)
+    })
   printResult(response, ctx.json, (result) =>
     result.answers
       .map((answer) => {
