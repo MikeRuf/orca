@@ -1,4 +1,4 @@
-// `orca settings`: Settings rows with links, and reads and writes of the settings the Orca window
+// `orca ui settings`: Settings rows with links, and reads and writes of the settings the Orca window
 // itself uses (most of them are per window, so they go through the window, not the server).
 import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
 import { getOptionalStringFlag, getRequiredStringFlag } from '../arguments/flags'
@@ -43,7 +43,7 @@ function keysFlag(ctx: HandlerContext): string[] {
 }
 
 export const UI_SETTINGS_HANDLERS: Record<string, CommandHandler> = {
-  'settings rows': async (ctx) => {
+  'ui settings rows': async (ctx) => {
     const find = getOptionalStringFlag(ctx.flags, 'find')
     await sendCommand(
       ctx,
@@ -51,18 +51,18 @@ export const UI_SETTINGS_HANDLERS: Record<string, CommandHandler> = {
       rowsText
     )
   },
-  'settings get': async (ctx) => {
+  'ui settings get': async (ctx) => {
     await sendCommand(
       ctx,
       { op: 'settingsGet', args: { keys: keysFlag(ctx) }, timeoutMs: timeoutFlag(ctx) },
       valuesText
     )
   },
-  'settings set': async (ctx) => {
+  'ui settings set': async (ctx) => {
     const key = getRequiredStringFlag(ctx.flags, 'key')
     const raw = ctx.flags.get('value')
     if (typeof raw !== 'string') {
-      throw new RuntimeClientError('invalid_argument', 'orca settings set <key> <value>')
+      throw new RuntimeClientError('invalid_argument', 'orca ui settings set <key> <value>')
     }
     await sendCommand(
       ctx,

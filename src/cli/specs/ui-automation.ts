@@ -80,40 +80,42 @@ export const UI_AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
     notes: [WINDOWS_NOTE]
   },
   {
-    path: ['settings', 'rows'],
+    path: ['ui', 'settings', 'rows'],
     summary: 'List Settings rows, each with an orca:// link that opens Settings there and highlights it',
-    usage: 'orca settings rows [--find <text>] [--json]',
+    usage: 'orca ui settings rows [--find <text>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'find', 'timeout-ms'],
     notes: [
       '--find matches row titles, descriptions, keywords and pane names, case-insensitively.',
       'Each row also prints as a target for orca ui open and orca ui highlight (settings:<pane>/<title>).',
       WINDOWS_NOTE
     ],
-    examples: ['orca settings rows --find theme']
+    examples: ['orca ui settings rows --find theme']
   },
   {
-    path: ['settings', 'get'],
-    summary: "Print the Orca window's settings, or the named keys",
-    usage: 'orca settings get [key[,key...]] [--json]',
+    path: ['ui', 'settings', 'get'],
+    summary: "Print the settings an Orca window holds, or the named keys",
+    usage: 'orca ui settings get [key[,key...]] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'key', 'timeout-ms'],
     positionalArgs: ['key'],
     notes: [
+      'Reads through a window, so it also covers settings the window owns; orca settings get reads the runtime.',
       'Keys are the stored names (theme, terminalFontSize), not the row titles; a full listing hides values that may hold credentials unless the key is named.',
       WINDOWS_NOTE
     ],
-    examples: ['orca settings get theme', 'orca settings get']
+    examples: ['orca ui settings get theme', 'orca ui settings get']
   },
   {
-    path: ['settings', 'set'],
+    path: ['ui', 'settings', 'set'],
     summary: "Change one of the Orca window's settings",
-    usage: 'orca settings set <key> <value> [--json]',
+    usage: 'orca ui settings set <key> <value> [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'key', 'value', 'timeout-ms'],
     positionalArgs: ['key', 'value'],
     notes: [
+      'Saves through a window, so it also covers settings the window owns; orca settings set writes the runtime.',
       'The value is JSON when it parses (true, 14, null, ["a"]) and plain text otherwise.',
       "Only existing keys, and only the type the key already holds; the window saves it the way the Settings page does and prints the value before and after.",
       WINDOWS_NOTE
     ],
-    examples: ['orca settings set theme dark', 'orca settings set terminalFontSize 15']
+    examples: ['orca ui settings set theme dark', 'orca ui settings set terminalFontSize 15']
   }
 ]
