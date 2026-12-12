@@ -23207,6 +23207,19 @@
       "explicitChatWslRunAsHost": "{{distro}} dağıtımını ana bilgisayar olarak çalıştır",
       "signIn": {
         "title": "Sohbete başlamak için {{agent}} oturumunuzu açın"
+      },
+      "processes": {
+        "label": "Bu sohbetin başlattığı süreçler",
+        "title": "Süreçler",
+        "agent": "ajan",
+        "stop": "{{name}} durdur",
+        "stopped": "Durdurma gönderildi",
+        "stopRefused": "Durdurulamadı",
+        "loadFailed": "Süreç listesi okunamadı.",
+        "unsupported": "Süreç listesi, sohbet bir Linux ana makinesinde çalıştığında kullanılabilir.",
+        "resize": "Yeniden boyutlandırmak için sürükleyin",
+        "stopButton": "Durdur",
+        "agentNote": "Ajan süreçleri sohbetin kendisini çalıştırır, bu yüzden Durdur düğmeleri yoktur. Sohbeti kapatmak onları sonlandırır."
       }
     },
     "tab": {
