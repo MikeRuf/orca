@@ -235,6 +235,7 @@ export type RuntimeStore = {
     experimentalSharedCodexServers?: GlobalSettings['experimentalSharedCodexServers']
     nativeChatInheritShellEnvironment?: GlobalSettings['nativeChatInheritShellEnvironment']
     nativeChatShellEnvironmentVariables?: GlobalSettings['nativeChatShellEnvironmentVariables']
+    nativeChatCommandChips?: GlobalSettings['nativeChatCommandChips']
     aiVaultSearch?: GlobalSettings['aiVaultSearch']
     sourceControlAi?: GlobalSettings['sourceControlAi']
     commitMessageAi?: GlobalSettings['commitMessageAi']

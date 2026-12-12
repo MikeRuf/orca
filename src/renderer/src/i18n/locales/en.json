@@ -23335,6 +23335,19 @@
         "resize": "Drag to resize",
         "stopButton": "Stop",
         "agentNote": "Agent processes run the chat itself, so they have no Stop button. Closing the chat ends them."
+      },
+      "commandChips": {
+        "applied": "Applied",
+        "failed": "The command failed",
+        "unreachable": "Could not reach the host",
+        "statusFailed": "Status unavailable",
+        "current": "current",
+        "applying": "Applying…",
+        "apply": "Apply",
+        "applyTo": "Apply to",
+        "thisChat": "This chat",
+        "newChats": "New chats",
+        "default": "new chats"
       }
     },
     "tab": {
@@ -23862,6 +23875,15 @@
         "idleStopSearchTimeout": "timeout",
         "idleStopSearchKeepAlive": "keep alive",
         "idleStopNever": "Never",
+        "commandChipsTitle": "Composer chips",
+        "commandChipsCopy": "JSON entries, each a chip under the message box that shows a command-line tool's state for the chat and sets it. The commands run on this host without a shell, in the chat's folder; {sessionId}, {choice} and field names fill in. Leave empty for no chips.",
+        "commandChipsSearchChip": "chip",
+        "commandChipsSearchCommand": "command",
+        "commandChipsSearchJson": "JSON",
+        "commandChipsSaved": "Saved. Chats pick it up when their composer next opens.",
+        "commandChipsSave": "Save",
+        "commandChipsFormat": "Format",
+        "commandChipsRevert": "Revert",
         "openedPullRequestsTitle": "Opened pull requests",
         "openedPullRequestsCopy": "Shows the pull requests each turn opened, with titles and line counts, below the reply.",
         "openedPullRequestsSearchPr": "PR",
