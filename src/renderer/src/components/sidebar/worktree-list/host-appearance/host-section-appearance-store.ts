@@ -60,6 +60,11 @@ export function useHostSectionAppearance(): HostSectionAppearance {
   return useSyncExternalStore(subscribe, current, current)
 }
 
+/** The size outside React: the virtual list's row estimates read it. */
+export function readHostHeaderSize(): HostHeaderSize {
+  return current().headerSize
+}
+
 export function setHostHeaderSize(headerSize: HostHeaderSize): void {
   publish({ ...current(), headerSize })
 }

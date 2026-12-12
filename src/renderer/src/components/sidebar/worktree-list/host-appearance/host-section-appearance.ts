@@ -22,6 +22,12 @@ export type HostSectionAppearance = {
 export const HOST_HEADER_SIZES: readonly HostHeaderSize[] = ['compact', 'large', 'x-large']
 // Larger than upstream's 12px card by default, so a host reads as a section and not one more row.
 export const DEFAULT_HOST_HEADER_SIZE: HostHeaderSize = 'large'
+/** Card height in px per size; must match HOST_HEADER_SIZE_CLASSES' h-8 / h-10 / h-12. */
+export const HOST_HEADER_CARD_HEIGHTS: Record<HostHeaderSize, number> = {
+  compact: 32,
+  large: 40,
+  'x-large': 48
+}
 
 export const HOST_ICON_IDS = [
   'server',
@@ -75,7 +81,7 @@ export function normalizeHexColor(value: unknown): string | undefined {
 }
 
 function channels(hex: string): [number, number, number] {
-  const n = parseInt(hex.slice(1), 16)
+  const n = Number.parseInt(hex.slice(1), 16)
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255]
 }
 
@@ -108,7 +114,10 @@ export function readableTextColor(background: string): string {
  * sidebar itself, so row text keeps its contrast: light blue on a light theme, a blue-gray on a
  * dark one. A literal light blue under dark-theme text would be unreadable.
  */
-export function presetLook(base: string, sidebarBackground: string): Required<Omit<HostSectionLook, 'icon'>> {
+export function presetLook(
+  base: string,
+  sidebarBackground: string
+): Required<Omit<HostSectionLook, 'icon'>> {
   const dark = luminance(normalizeHexColor(sidebarBackground) ?? '#ffffff') < 0.2
   return {
     header: mixHex(base, '#000000', dark ? 0.3 : 0.15),
