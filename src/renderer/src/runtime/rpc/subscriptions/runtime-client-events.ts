@@ -128,6 +128,7 @@ function isRuntimeClientEvent(
     message.type === 'peerMailReturned' ||
     message.type === 'mcpServersChanged' ||
     message.type === 'workspaceCleanupRunFinished' ||
+    (message.type === 'uiAutomationCommand' && typeof message.requestId === 'string') ||
     (message.type === 'agentCliUpdateFinished' && typeof message.agent === 'string')
   )
 }
