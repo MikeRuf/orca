@@ -187,6 +187,22 @@ export const getChatBehaviorEntriesByKey = createLocalizedCatalog(() => ({
       ...translateSearchKeyword('components.settings.nativeChat.shellEnvSearchPath', 'PATH'),
       ...translateSearchKeyword('components.settings.nativeChat.shellEnvSearchProxy', 'proxy')
     ]
+  },
+  commandChips: {
+    targetSectionId: 'chat-command-chips',
+    title: translate('components.settings.nativeChat.commandChipsTitle', 'Composer chips'),
+    description: translate(
+      'components.settings.nativeChat.commandChipsCopy',
+      "JSON entries, each a chip under the message box that shows a command-line tool's state for the chat and sets it. The commands run on this host without a shell, in the chat's folder; {sessionId}, {choice} and field names fill in. Leave empty for no chips."
+    ),
+    keywords: [
+      ...translateSearchKeyword('components.settings.nativeChat.commandChipsSearchChip', 'chip'),
+      ...translateSearchKeyword(
+        'components.settings.nativeChat.commandChipsSearchCommand',
+        'command'
+      ),
+      ...translateSearchKeyword('components.settings.nativeChat.commandChipsSearchJson', 'JSON')
+    ]
   }
 }))
 
