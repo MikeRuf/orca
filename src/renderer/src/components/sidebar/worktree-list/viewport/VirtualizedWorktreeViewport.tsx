@@ -37,6 +37,7 @@ import { buildWorktreeVirtualRowContext } from './virtual-row-context'
 import type { RepoHeaderProjectActions } from '../rows/repo-header-project-actions'
 import { getRepoOwnerWorktreeVisibilityDefaults } from '../../../../store/slices/worktrees/listing/worktree-visibility-defaults-by-host'
 import { renderWorktreeVirtualRows } from '../rows/virtual-row-dispatch'
+import { useHostSectionAppearance } from '../host-appearance/host-section-appearance-store'
 import { selectDrawsNewWorktreeCards } from '@/store/appearance/worktree-card-style'
 
 const EMPTY_HOST_OPTIONS: NonNullable<VirtualizedWorktreeViewportProps['hostOptions']> = []
@@ -339,6 +340,7 @@ export const VirtualizedWorktreeViewport = React.memo(function VirtualizedWorktr
 
   const draggingIdentity = runtime.worktreeDragState.draggingWorktreeId
   const hiddenDragRanges = useDraggedSubtreeRanges(projection, draggingIdentity)
+  const hostAppearance = useHostSectionAppearance()
   const rowContext = buildWorktreeVirtualRowContext({
     dragUnitsByRow:
       runtime.worktreeDragState.previewOffsetsByWorktreeId.size > 0
@@ -416,7 +418,7 @@ export const VirtualizedWorktreeViewport = React.memo(function VirtualizedWorktr
             headerDrag,
             worktreeDragState: runtime.worktreeDragState
           })}
-          {renderWorktreeVirtualRows(rowContext, virtualItems, t)}
+          {renderWorktreeVirtualRows(rowContext, virtualItems, t, hostAppearance.hosts)}
         </div>
       </div>
       {showScrollToTop ? <WorktreeListScrollToTopButton onClick={scrollToTop} /> : null}
