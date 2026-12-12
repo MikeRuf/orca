@@ -26,6 +26,7 @@ import {
 } from '@/lib/tab-shortcuts-store'
 import { openTabShortcut } from '@/lib/tab-shortcut-resolution'
 import { readCurrentTabLocation } from '@/lib/last-tab-toggle'
+import { useRecentTabsConfig, visibleRecentTabCount } from '@/lib/recent-tabs-config'
 import { FavoriteTabAppearanceDialog } from './FavoriteTabAppearanceDialog'
 import { FavoriteTabIcon } from './FavoriteTabIcon'
 import {
@@ -38,6 +39,11 @@ import {
 import { FavoriteTabsSortableList } from './FavoriteTabsSortableList'
 import { FavoriteTabWaitingMark } from './FavoriteTabWaitingMark'
 import { getSidebarSurfaceProps } from './project-sidebar-surface-style'
+import { SidebarSectionConfigureDialog } from './SidebarSectionConfigureDialog'
+import {
+  sidebarSectionHeaderStyles,
+  useSidebarSectionHeaderLook
+} from './sidebar-section-header-look'
 import {
   TAB_SHORTCUT_ROW_CLASS,
   TabShortcutRowLabel,
@@ -153,9 +159,7 @@ function ShowHostsMenuItem(): React.JSX.Element {
       <ContextMenuSubContent>
         <ContextMenuRadioGroup
           value={position}
-          onValueChange={(value) =>
-            setFavoriteHostIconPosition(value as FavoriteHostIconPosition)
-          }
+          onValueChange={(value) => setFavoriteHostIconPosition(value as FavoriteHostIconPosition)}
         >
           {FAVORITE_HOST_ICON_POSITIONS.map((option) => (
             <ContextMenuRadioItem key={option} value={option}>
@@ -169,6 +173,7 @@ function ShowHostsMenuItem(): React.JSX.Element {
 }
 
 function ShortcutSection({
+  headerId,
   title,
   open,
   onOpenChange,
@@ -176,6 +181,7 @@ function ShortcutSection({
   favorite,
   empty
 }: {
+  headerId: 'favorites' | 'recents'
   title: string
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -183,27 +189,58 @@ function ShortcutSection({
   favorite: boolean
   empty: string
 }): React.JSX.Element {
+  const [configureOpen, setConfigureOpen] = useState(false)
+  const look = useSidebarSectionHeaderLook(headerId)
+  const styles = sidebarSectionHeaderStyles(look)
+  const recentsConfig = useRecentTabsConfig()
+  // Show more clicks last until the app restarts; a fresh window starts at the configured count.
+  const [moreClicks, setMoreClicks] = useState(0)
+  const cut = favorite
+    ? { visible: rows.length, more: false }
+    : visibleRecentTabCount(recentsConfig, rows.length, moreClicks)
+  const shownRows = favorite ? rows : rows.slice(0, cut.visible)
   return (
     <Collapsible open={open} onOpenChange={onOpenChange}>
-      {/* The Favorites header carries the host-icon switch too, for a list with no rows yet. */}
+      {/* Both headers open Configure…; Favorites also carries the host-icon switch, for a list with no rows yet. */}
       <ContextMenu>
-        <ContextMenuTrigger asChild disabled={!favorite}>
+        <ContextMenuTrigger asChild>
           <CollapsibleTrigger asChild>
             <button
               type="button"
-              className="flex w-full items-center gap-1 px-2 py-1 text-left text-[11px] font-semibold uppercase tracking-wide text-worktree-sidebar-foreground/50 hover:text-worktree-sidebar-foreground/80"
+              data-tab-shortcuts-header={headerId}
+              style={styles.row}
+              className="flex w-full items-center gap-1 rounded-md px-2 py-1 text-left text-[11px] font-semibold uppercase tracking-wide text-worktree-sidebar-foreground/50 hover:text-worktree-sidebar-foreground/80"
             >
-              <ChevronRight className={cn('size-3 transition-transform', open && 'rotate-90')} />
-              {favorite ? <Star className="size-3" /> : null}
-              <span className="flex-1">{title}</span>
-              <span className="font-normal normal-case">{rows.length || ''}</span>
+              <span className="flex flex-1 items-center gap-1" style={styles.title}>
+                <ChevronRight className={cn('size-3 transition-transform', open && 'rotate-90')} />
+                {favorite ? <Star className="size-3" /> : null}
+                <span className="flex-1">{title}</span>
+              </span>
+              <span
+                className="font-normal normal-case"
+                style={look?.color ? { color: look.color } : undefined}
+              >
+                {shownRows.length || ''}
+              </span>
             </button>
           </CollapsibleTrigger>
         </ContextMenuTrigger>
         <ContextMenuContent>
-          <ShowHostsMenuItem />
+          <ContextMenuItem onSelect={() => setConfigureOpen(true)}>
+            {translate('auto.components.tabShortcuts.configure', 'Configure…')}
+          </ContextMenuItem>
+          {favorite ? <ShowHostsMenuItem /> : null}
         </ContextMenuContent>
       </ContextMenu>
+      {configureOpen ? (
+        <SidebarSectionConfigureDialog
+          open
+          onOpenChange={setConfigureOpen}
+          headerId={headerId}
+          title={title}
+          defaultFontSize={11}
+        />
+      ) : null}
       <CollapsibleContent>
         <div className="flex flex-col gap-px pb-1">
           {rows.length === 0 ? (
@@ -214,10 +251,34 @@ function ShortcutSection({
               renderRow={(row) => <ShortcutRow shortcut={row} favorite />}
             />
           ) : (
-            rows.map((row) => (
+            shownRows.map((row) => (
               <ShortcutRow key={tabShortcutKey(row)} shortcut={row} favorite={false} />
             ))
           )}
+          {cut.more || (!favorite && moreClicks > 0 && recentsConfig.showMore) ? (
+            <div className="flex gap-3 px-2 pt-0.5 text-[11px]">
+              {cut.more ? (
+                <button
+                  type="button"
+                  className="text-worktree-sidebar-foreground/50 hover:text-worktree-sidebar-foreground/80"
+                  onClick={() => setMoreClicks((clicks) => clicks + 1)}
+                >
+                  {translate('auto.components.tabShortcuts.showMore', 'Show {{value0}} more', {
+                    value0: Math.min(recentsConfig.step, rows.length - cut.visible)
+                  })}
+                </button>
+              ) : null}
+              {moreClicks > 0 ? (
+                <button
+                  type="button"
+                  className="text-worktree-sidebar-foreground/50 hover:text-worktree-sidebar-foreground/80"
+                  onClick={() => setMoreClicks(0)}
+                >
+                  {translate('auto.components.tabShortcuts.showFewer', 'Show fewer')}
+                </button>
+              ) : null}
+            </div>
+          ) : null}
         </div>
       </CollapsibleContent>
     </Collapsible>
@@ -230,6 +291,7 @@ export function TabShortcutsSection(): React.JSX.Element {
   return (
     <div data-tab-shortcuts="" className="flex flex-col gap-0.5 px-2 pb-1">
       <ShortcutSection
+        headerId="favorites"
         title={translate('auto.components.tabShortcuts.favorites', 'Favorite tabs')}
         open={favoritesOpen}
         onOpenChange={(open) => setTabShortcutSectionOpen('favorites', open)}
@@ -241,6 +303,7 @@ export function TabShortcutsSection(): React.JSX.Element {
         )}
       />
       <ShortcutSection
+        headerId="recents"
         title={translate('auto.components.tabShortcuts.recents', 'Recent tabs')}
         open={recentsOpen}
         onOpenChange={(open) => setTabShortcutSectionOpen('recents', open)}
