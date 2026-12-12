@@ -30656,5 +30656,9 @@
     "itemNeedsYou": "要対応",
     "accessContextExpires": "アクセスリクエスト · {{source}} · 残り {{left}}",
     "toDo": "要対応"
+  },
+  "uiAutomation": {
+    "linkNotFound": "このウィンドウでリンク先が見つかりません",
+    "linkInvalid": "この Orca リンクは無効です"
   }
 }

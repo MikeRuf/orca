@@ -31571,5 +31571,9 @@
     "itemNeedsYou": "Needs you",
     "accessContextExpires": "Access request · {{source}} · Expires in {{left}}",
     "toDo": "To do"
+  },
+  "uiAutomation": {
+    "linkNotFound": "Orca can't find what that link points to in this window",
+    "linkInvalid": "That Orca link isn't valid"
   }
 }

@@ -31550,5 +31550,9 @@
     "itemNeedsYou": "Te necesita",
     "accessContextExpires": "Solicitud de acceso · {{source}} · Caduca en {{left}}",
     "toDo": "Pendiente"
+  },
+  "uiAutomation": {
+    "linkNotFound": "Orca no encuentra a qué apunta ese enlace en esta ventana",
+    "linkInvalid": "Ese enlace de Orca no es válido"
   }
 }

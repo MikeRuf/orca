@@ -31167,5 +31167,9 @@
     "itemNeedsYou": "需要你",
     "accessContextExpires": "访问请求 · {{source}} · {{left}} 后过期",
     "toDo": "待办"
+  },
+  "uiAutomation": {
+    "linkNotFound": "Orca 在此窗口中找不到该链接指向的内容",
+    "linkInvalid": "此 Orca 链接无效"
   }
 }

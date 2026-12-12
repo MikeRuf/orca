@@ -32042,5 +32042,9 @@
     "itemNeedsYou": "Ждёт вас",
     "accessContextExpires": "Запрос доступа · {{source}} · Истекает через {{left}}",
     "toDo": "К действию"
+  },
+  "uiAutomation": {
+    "linkNotFound": "Orca не находит цель этой ссылки в этом окне",
+    "linkInvalid": "Эта ссылка Orca недействительна"
   }
 }

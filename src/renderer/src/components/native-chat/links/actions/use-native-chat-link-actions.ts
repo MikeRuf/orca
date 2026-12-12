@@ -2,6 +2,7 @@ import { useCallback, useState, type RefObject } from 'react'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { activateStructuredAgentSessionTabBySessionId } from '@/lib/agent-session/structured-agent-session-link-activation'
+import { openOrcaUiLinkWithFeedback } from '@/lib/ui-automation/ui-automation-links'
 import {
   closeLinkActionRequest,
   type LinkActionRequest
@@ -67,6 +68,10 @@ export function useNativeChatLinkClick(
         return
       }
       const route = routeNativeChatHref(href)
+      if (route.kind === 'ui') {
+        void openOrcaUiLinkWithFeedback(route.link)
+        return
+      }
       if (route.kind === 'chat') {
         if (!activateStructuredAgentSessionTabBySessionId(route.sessionId)) {
           toast.error(

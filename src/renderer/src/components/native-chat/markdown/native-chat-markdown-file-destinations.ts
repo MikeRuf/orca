@@ -1,6 +1,7 @@
 import {
   createNativeChatFileHref,
   createNativeChatSessionHref,
+  createNativeChatUiLinkHref,
   routeNativeChatHref
 } from '../../../../../shared/native-chat/file-access/native-chat-href-routing'
 import { formatFileLinkLocation } from '../../../../../shared/file-links/file-link-location'
@@ -120,6 +121,9 @@ function chatLinkHref(node: MarkdownNode): string | null {
     node.type === 'link' && node.url && SCHEME_PREFIX_PATTERN.test(node.url)
       ? routeNativeChatHref(node.url)
       : null
+  if (route?.kind === 'ui') {
+    return createNativeChatUiLinkHref(route.link)
+  }
   return route?.kind === 'chat' ? createNativeChatSessionHref(route.sessionId) : null
 }
 

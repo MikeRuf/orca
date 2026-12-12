@@ -4,7 +4,8 @@ import { isTrustedCompactImageSrc } from './comment-markdown-sanitize'
 import type { Components } from 'react-markdown'
 import {
   NATIVE_CHAT_FILE_HREF_PREFIX,
-  NATIVE_CHAT_SESSION_HREF_PREFIX
+  NATIVE_CHAT_SESSION_HREF_PREFIX,
+  NATIVE_CHAT_UI_LINK_HREF_PREFIX
 } from '../../../../shared/native-chat/file-access/native-chat-href-routing'
 import {
   CommentMarkdownDocumentCode,
@@ -45,7 +46,8 @@ function handleMarkdownAnchorClick(
   if (
     trimmedHref?.toLowerCase().startsWith('file:') ||
     trimmedHref?.startsWith(NATIVE_CHAT_FILE_HREF_PREFIX) ||
-    trimmedHref?.startsWith(NATIVE_CHAT_SESSION_HREF_PREFIX)
+    trimmedHref?.startsWith(NATIVE_CHAT_SESSION_HREF_PREFIX) ||
+    trimmedHref?.startsWith(NATIVE_CHAT_UI_LINK_HREF_PREFIX)
   ) {
     event.preventDefault()
   }

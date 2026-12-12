@@ -31480,5 +31480,9 @@
     "itemNeedsYou": "Sizi bekliyor",
     "accessContextExpires": "Erişim isteği · {{source}} · {{left}} içinde sona erer",
     "toDo": "Yapılacak"
+  },
+  "uiAutomation": {
+    "linkNotFound": "Orca bu bağlantının hedefini bu pencerede bulamıyor",
+    "linkInvalid": "Bu Orca bağlantısı geçerli değil"
   }
 }

@@ -31972,5 +31972,9 @@
     "itemNeedsYou": "Precisa de você",
     "accessContextExpires": "Solicitação de acesso · {{source}} · Expira em {{left}}",
     "toDo": "A fazer"
+  },
+  "uiAutomation": {
+    "linkNotFound": "O Orca não encontra o destino desse link nesta janela",
+    "linkInvalid": "Esse link do Orca não é válido"
   }
 }

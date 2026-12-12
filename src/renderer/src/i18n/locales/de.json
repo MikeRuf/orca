@@ -31058,5 +31058,9 @@
     "itemNeedsYou": "Braucht dich",
     "accessContextExpires": "Zugriffsanfrage · {{source}} · Läuft ab in {{left}}",
     "toDo": "Offen"
+  },
+  "uiAutomation": {
+    "linkNotFound": "Orca findet das Ziel dieses Links in diesem Fenster nicht",
+    "linkInvalid": "Dieser Orca-Link ist ungültig"
   }
 }

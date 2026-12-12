@@ -30659,5 +30659,9 @@
     "itemNeedsYou": "需要你",
     "accessContextExpires": "存取要求 · {{source}} · 將於 {{left}} 後過期",
     "toDo": "待辦"
+  },
+  "uiAutomation": {
+    "linkNotFound": "Orca 在此視窗中找不到該連結指向的內容",
+    "linkInvalid": "此 Orca 連結無效"
   }
 }

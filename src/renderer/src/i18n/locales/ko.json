@@ -31391,5 +31391,9 @@
     "itemNeedsYou": "확인 필요",
     "accessContextExpires": "액세스 요청 · {{source}} · {{left}} 후 만료",
     "toDo": "할 일"
+  },
+  "uiAutomation": {
+    "linkNotFound": "이 창에서 링크 대상을 찾을 수 없습니다",
+    "linkInvalid": "유효하지 않은 Orca 링크입니다"
   }
 }
