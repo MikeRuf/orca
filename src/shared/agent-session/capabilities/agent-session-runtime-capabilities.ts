@@ -89,6 +89,8 @@ export const AGENT_SESSION_CONTINUATION_CONTEXT_RUNTIME_CAPABILITY =
   'agent-session.continuation-context.v1' as const
 // Probe before showing a chat's process list; older hosts have neither method.
 export const AGENT_SESSION_PROCESSES_RUNTIME_CAPABILITY = 'agent-session.processes.v1' as const
+// Probe before showing config-driven composer chips; older hosts have neither method.
+export const AGENT_SESSION_COMMAND_CHIPS_RUNTIME_CAPABILITY = 'agent-session.command-chips.v1' as const
 // Probe before offering a per-chat Claude account switch; older hosts lack the method.
 export const AGENT_SESSION_CLAUDE_ACCOUNT_SWITCH_RUNTIME_CAPABILITY =
   'agent-session.claude-account-switch.v1' as const
@@ -206,6 +208,7 @@ export const AGENT_SESSION_RUNTIME_CAPABILITIES = /* @__PURE__ */ (() =>
     AGENT_SESSION_CONVERSATION_OUTLINE_RUNTIME_CAPABILITY,
     AGENT_SESSION_CONTINUATION_CONTEXT_RUNTIME_CAPABILITY,
     AGENT_SESSION_PROCESSES_RUNTIME_CAPABILITY,
+    AGENT_SESSION_COMMAND_CHIPS_RUNTIME_CAPABILITY,
     AGENT_SESSION_CLAUDE_ACCOUNT_SWITCH_RUNTIME_CAPABILITY,
     AGENT_SESSION_ITEM_DETAIL_RUNTIME_CAPABILITY,
     AGENT_SESSION_SEND_RECORDED_RUNTIME_CAPABILITY,

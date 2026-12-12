@@ -23267,7 +23267,16 @@
       "htmlViewCode": "Code",
       "htmlViewPreview": "Preview",
       "htmlViewPreviewWaiting": "Preview is available when this code block finishes.",
-      "explicitChatWorkspaceAccess": "Orca doesn't have permission to open this workspace folder. Check the folder's permissions and try again."
+      "explicitChatWorkspaceAccess": "Orca doesn't have permission to open this workspace folder. Check the folder's permissions and try again.",
+      "commandChips": {
+        "applied": "Applied",
+        "failed": "The command failed",
+        "unreachable": "Could not reach the host",
+        "statusFailed": "Status unavailable",
+        "current": "current",
+        "applying": "Applying…",
+        "apply": "Apply"
+      }
     },
     "tab": {
       "bar": {
