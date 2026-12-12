@@ -287,7 +287,12 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
   },
   {
     name: 'ui',
-    keys: ['ui link', 'ui open', 'ui highlight', 'ui clear', 'ui ping'],
+    keys: ['ui link', 'ui open', 'ui highlight', 'ui clear', 'ui inspect', 'ui ping'],
     load: async () => (await import('../ui/ui-automation.js')).UI_AUTOMATION_HANDLERS
+  },
+  {
+    name: 'settings',
+    keys: ['settings rows', 'settings get', 'settings set'],
+    load: async () => (await import('../ui/ui-settings.js')).UI_SETTINGS_HANDLERS
   }
 ]

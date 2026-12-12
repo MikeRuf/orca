@@ -8,7 +8,9 @@ export const UI_AUTOMATION_OPS = [
   'highlight',
   'clear',
   'inspect',
-  'settingsRows'
+  'settingsRows',
+  'settingsGet',
+  'settingsSet'
 ] as const
 export type UiAutomationOp = (typeof UI_AUTOMATION_OPS)[number]
 

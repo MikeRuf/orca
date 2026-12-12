@@ -3,6 +3,7 @@
 import { useAppStore } from '@/store/index'
 import { getSettingsTitleTargetId } from '@/components/settings/section-layout/settings-target-highlight'
 import { getSettingsScrollTarget } from '@/components/settings/navigation/settings-navigation-foundations'
+import { historyRow } from './ui-automation-open-target'
 import type { UiTarget } from '../../../../shared/ui-automation/ui-automation-targets'
 
 function attr(name: string, value: string): string {
@@ -44,7 +45,7 @@ export function uiTargetFinder(target: UiTarget): () => HTMLElement | null {
         return tabId ? firstShown(attr('data-tab-id', tabId)) : null
       }
     case 'history':
-      return () => firstShown(attr('data-ai-vault-session-id', target.sessionId))
+      return () => historyRow(target.sessionId)
     case 'settings': {
       const sectionId =
         target.section ?? (target.find ? getSettingsTitleTargetId(target.find) : undefined)

@@ -16,7 +16,7 @@ export const UI_AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
     positionalArgs: ['kind', 'id'],
     notes: [
       'Without an id, chat and history name the calling Orca chat and workspace names the current workspace.',
-      'A settings id is <pane>[/<row title>], for example general/Theme; the link opens Settings there and highlights the row.',
+      'A settings id is <pane>[/<row title>], for example appearance/Theme; the link opens Settings there and highlights the row.',
       'Links are clickable in Orca chats and, on installs that register orca://, from any app.'
     ],
     examples: [
@@ -32,7 +32,7 @@ export const UI_AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
     allowedFlags: [...GLOBAL_FLAGS, 'target', 'timeout-ms'],
     positionalArgs: ['target'],
     notes: [TARGETS_NOTE, WINDOWS_NOTE],
-    examples: ['orca ui open workspace:<worktreeId>', "orca ui open 'settings:general/Theme'"]
+    examples: ['orca ui open workspace:<worktreeId>', "orca ui open 'settings:appearance/Theme'"]
   },
   {
     path: ['ui', 'highlight'],
@@ -51,7 +51,7 @@ export const UI_AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
     ],
     examples: [
       "orca ui highlight workspace:<worktreeId> --note 'The build broke here'",
-      "orca ui highlight 'settings:general/Theme' --note 'Pick Dark' --until-click",
+      "orca ui highlight 'settings:appearance/Theme' --note 'Pick Dark' --until-click",
       'orca ui highlight history:<sessionId> --add --for 30'
     ]
   },
@@ -63,10 +63,57 @@ export const UI_AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
     notes: [WINDOWS_NOTE]
   },
   {
+    path: ['ui', 'inspect'],
+    summary: 'Show what each Orca window shows: view, workspace, tabs, right panel and marks',
+    usage: 'orca ui inspect [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'timeout-ms'],
+    notes: [
+      'Each tab prints with a target for orca ui open and orca ui highlight; * is the focused tab, + a tab shown in another split.',
+      WINDOWS_NOTE
+    ]
+  },
+  {
     path: ['ui', 'ping'],
     summary: 'List the Orca windows showing this runtime',
     usage: 'orca ui ping [--timeout-ms <ms>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'timeout-ms'],
     notes: [WINDOWS_NOTE]
+  },
+  {
+    path: ['settings', 'rows'],
+    summary: 'List Settings rows, each with an orca:// link that opens Settings there and highlights it',
+    usage: 'orca settings rows [--find <text>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'find', 'timeout-ms'],
+    notes: [
+      '--find matches row titles, descriptions, keywords and pane names, case-insensitively.',
+      'Each row also prints as a target for orca ui open and orca ui highlight (settings:<pane>/<title>).',
+      WINDOWS_NOTE
+    ],
+    examples: ['orca settings rows --find theme']
+  },
+  {
+    path: ['settings', 'get'],
+    summary: "Print the Orca window's settings, or the named keys",
+    usage: 'orca settings get [key[,key...]] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'key', 'timeout-ms'],
+    positionalArgs: ['key'],
+    notes: [
+      'Keys are the stored names (theme, terminalFontSize), not the row titles; a full listing hides values that may hold credentials unless the key is named.',
+      WINDOWS_NOTE
+    ],
+    examples: ['orca settings get theme', 'orca settings get']
+  },
+  {
+    path: ['settings', 'set'],
+    summary: "Change one of the Orca window's settings",
+    usage: 'orca settings set <key> <value> [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'key', 'value', 'timeout-ms'],
+    positionalArgs: ['key', 'value'],
+    notes: [
+      'The value is JSON when it parses (true, 14, null, ["a"]) and plain text otherwise.',
+      "Only existing keys, and only the type the key already holds; the window saves it the way the Settings page does and prints the value before and after.",
+      WINDOWS_NOTE
+    ],
+    examples: ['orca settings set theme dark', 'orca settings set terminalFontSize 15']
   }
 ]

@@ -206,3 +206,7 @@ export function markUiElement(find: () => HTMLElement | null, options: UiMarkOpt
   }
   return true
 }
+
+export function countUiMarks(): number {
+  return marks.size
+}

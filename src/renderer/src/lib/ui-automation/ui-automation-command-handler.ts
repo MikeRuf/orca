@@ -9,6 +9,8 @@ import { parseUiTargetSpec } from '../../../../shared/ui-automation/ui-automatio
 import { openUiTarget, waitForUiElement } from './ui-automation-open-target'
 import { isShown, uiTargetFinder } from './ui-automation-find-element'
 import { clearUiMarks, markUiElement } from './ui-automation-marks'
+import { inspectUi } from './ui-automation-inspect'
+import { getSettingValues, listSettingsRows, setSettingValue } from './ui-automation-settings'
 import { createNonSecureContextUuid as createBrowserUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
 
 const windowId = createBrowserUuid()
@@ -38,6 +40,10 @@ function windowInfo(kind: UiAutomationWindowInfo['kind']): UiAutomationWindowInf
     visible: document.visibilityState === 'visible',
     lastInputAt
   }
+}
+
+function isString(value: unknown): value is string {
+  return typeof value === 'string'
 }
 
 class UiCommandError extends Error {
@@ -93,6 +99,20 @@ async function runCommand(event: UiAutomationCommandEvent): Promise<unknown> {
       return highlight(event.args)
     case 'clear':
       return { cleared: clearUiMarks() }
+    case 'inspect':
+      return inspectUi()
+    case 'settingsRows':
+      return listSettingsRows(typeof event.args.find === 'string' ? event.args.find : undefined)
+    case 'settingsGet': {
+      const keys = Array.isArray(event.args.keys) ? event.args.keys.filter(isString) : []
+      return { values: getSettingValues(keys) }
+    }
+    case 'settingsSet': {
+      if (typeof event.args.key !== 'string' || !('value' in event.args)) {
+        throw new UiCommandError('invalid_arguments')
+      }
+      return setSettingValue(event.args.key, event.args.value)
+    }
     default:
       throw new UiCommandError('unsupported_op')
   }

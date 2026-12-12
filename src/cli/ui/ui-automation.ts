@@ -77,7 +77,22 @@ function explainFailure(error: unknown, timeoutMs: number): unknown {
   return error
 }
 
-async function sendCommand(ctx: HandlerContext, params: UiAutomationCommandParams): Promise<void> {
+type AnswerText = (result: unknown) => string
+
+function describeOutcome(result: unknown): string {
+  const outcome = result as { found?: boolean; detail?: string; cleared?: number } | undefined
+  if (outcome?.found === undefined) {
+    return outcome?.cleared === undefined ? 'ok' : `cleared ${outcome.cleared}`
+  }
+  return `${outcome.found ? 'found' : 'not found'}${outcome.detail ? ` (${outcome.detail})` : ''}`
+}
+
+/** Sends one command to every window; each answer prints under its window, or as JSON with --json. */
+export async function sendCommand(
+  ctx: HandlerContext,
+  params: UiAutomationCommandParams,
+  answerText: AnswerText = describeOutcome
+): Promise<void> {
   const timeoutMs = params.timeoutMs ?? DEFAULT_TIMEOUT_MS
   const response = await ctx.client
     .call<UiAutomationCommandResult>(
@@ -93,23 +108,42 @@ async function sendCommand(ctx: HandlerContext, params: UiAutomationCommandParam
       .map((answer) => {
         const where = `${answer.window.kind} window (${answer.window.platform}${answer.window.focused ? ', focused' : ''})`
         if (!answer.ok) {
-          return `${where}: error ${answer.error?.code ?? 'unknown'}`
+          return `${where}: error ${answer.error?.code ?? 'unknown'}${answer.error?.message && answer.error.message !== answer.error.code ? `: ${answer.error.message}` : ''}`
         }
-        const outcome = answer.result as
-          | { found?: boolean; detail?: string; cleared?: number }
-          | undefined
-        if (outcome?.found === undefined) {
-          return outcome?.cleared === undefined
-            ? `${where}: ok`
-            : `${where}: cleared ${outcome.cleared}`
-        }
-        return `${where}: ${outcome.found ? 'found' : 'not found'}${outcome.detail ? ` (${outcome.detail})` : ''}`
+        const text = answerText(answer.result)
+        return text.includes('\n') ? `${where}:\n${text}` : `${where}: ${text}`
       })
       .join('\n')
   )
 }
 
-function timeoutFlag(ctx: HandlerContext): number | undefined {
+type InspectTab = { label: string; type: string; target: string; active?: boolean; shown?: boolean }
+type Inspect = {
+  view: string
+  workspace: { id: string; name: string | null; link: string } | null
+  tabs: InspectTab[]
+  rightPanel: string | null
+  marks: number
+}
+
+function inspectText(result: unknown): string {
+  const ui = result as Inspect
+  const lines = [
+    `  view: ${ui.view}`,
+    ui.workspace
+      ? `  workspace: ${ui.workspace.name ?? ui.workspace.id}  ${ui.workspace.link}`
+      : '  workspace: none',
+    ...ui.tabs.map(
+      (tab) =>
+        `  ${tab.active ? '*' : tab.shown ? '+' : ' '} ${tab.type} "${tab.label}"  ${tab.target}`
+    ),
+    `  right panel: ${ui.rightPanel ?? 'closed'}`,
+    `  marks: ${ui.marks}`
+  ]
+  return lines.join('\n')
+}
+
+export function timeoutFlag(ctx: HandlerContext): number | undefined {
   return getOptionalPositiveIntegerFlag(ctx.flags, 'timeout-ms')
 }
 
@@ -151,6 +185,9 @@ export const UI_AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
   },
   'ui clear': async (ctx) => {
     await sendCommand(ctx, { op: 'clear', timeoutMs: timeoutFlag(ctx) })
+  },
+  'ui inspect': async (ctx) => {
+    await sendCommand(ctx, { op: 'inspect', timeoutMs: timeoutFlag(ctx) }, inspectText)
   },
   'ui ping': async (ctx) => {
     await sendCommand(ctx, { op: 'ping', timeoutMs: timeoutFlag(ctx) })

@@ -8,7 +8,7 @@ import { isSettingsNavigationTarget } from '@/components/settings/navigation/set
 import { getSettingsTitleTargetId } from '@/components/settings/section-layout/settings-target-highlight'
 import { getSettingsScrollTarget } from '@/components/settings/navigation/settings-navigation-foundations'
 import type { UiTarget } from '../../../../shared/ui-automation/ui-automation-targets'
-import { revealHistorySession } from './ui-automation-history-reveal'
+import { historyRowId, revealHistorySession } from './ui-automation-history-reveal'
 
 export type UiOpenResult = { found: boolean; detail?: string }
 
@@ -80,10 +80,9 @@ function openTab(tabId: string): UiOpenResult {
   return { found: false, detail: 'tab_not_open' }
 }
 
-function historyRow(sessionId: string): HTMLElement | null {
-  return document.querySelector<HTMLElement>(
-    `[data-ai-vault-session-id="${CSS.escape(sessionId)}"]`
-  )
+export function historyRow(sessionId: string): HTMLElement | null {
+  const rowId = historyRowId(sessionId) ?? sessionId
+  return document.querySelector<HTMLElement>(`[data-ai-vault-session-id="${CSS.escape(rowId)}"]`)
 }
 
 async function openHistory(sessionId: string): Promise<UiOpenResult> {
