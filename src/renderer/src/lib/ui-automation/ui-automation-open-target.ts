@@ -8,6 +8,7 @@ import { isSettingsNavigationTarget } from '@/components/settings/navigation/set
 import { getSettingsTitleTargetId } from '@/components/settings/section-layout/settings-target-highlight'
 import { getSettingsScrollTarget } from '@/components/settings/navigation/settings-navigation-foundations'
 import type { UiTarget } from '../../../../shared/ui-automation/ui-automation-targets'
+import { revealHistorySession } from './ui-automation-history-reveal'
 
 export type UiOpenResult = { found: boolean; detail?: string }
 
@@ -89,11 +90,18 @@ async function openHistory(sessionId: string): Promise<UiOpenResult> {
   const state = useAppStore.getState()
   state.setRightSidebarOpen(true)
   state.setRightSidebarTab('vault')
-  const row = await waitForUiElement(() => historyRow(sessionId))
+  // The list is virtualized: ask it to scroll to the session first, once it has mounted.
+  const reveal: { listed: boolean | null } = { listed: null }
+  await waitForUiElement(() => {
+    reveal.listed = revealHistorySession(sessionId)
+    return reveal.listed === null ? null : document.body
+  })
+  const row = await waitForUiElement(() => historyRow(sessionId), reveal.listed ? 3000 : 500)
   if (!row) {
-    return { found: false, detail: 'session_not_listed' }
+    const detail = reveal.listed === false ? 'session_not_listed' : 'history_not_shown'
+    return { found: false, detail }
   }
-  row.scrollIntoView({ block: 'center' })
+  row.scrollIntoView({ block: 'nearest' })
   return { found: true }
 }
 

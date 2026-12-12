@@ -287,7 +287,7 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
   },
   {
     name: 'ui',
-    keys: ['ui link', 'ui open', 'ui ping'],
+    keys: ['ui link', 'ui open', 'ui highlight', 'ui clear', 'ui ping'],
     load: async () => (await import('../ui/ui-automation.js')).UI_AUTOMATION_HANDLERS
   }
 ]

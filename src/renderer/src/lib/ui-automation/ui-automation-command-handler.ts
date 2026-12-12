@@ -6,7 +6,9 @@ import type {
   UiAutomationWindowInfo
 } from '../../../../shared/ui-automation/ui-automation-protocol'
 import { parseUiTargetSpec } from '../../../../shared/ui-automation/ui-automation-targets'
-import { openUiTarget } from './ui-automation-open-target'
+import { openUiTarget, waitForUiElement } from './ui-automation-open-target'
+import { isShown, uiTargetFinder } from './ui-automation-find-element'
+import { clearUiMarks, markUiElement } from './ui-automation-marks'
 import { createNonSecureContextUuid as createBrowserUuid } from '../../../../shared/identifiers/non-secure-context-uuid'
 
 const windowId = createBrowserUuid()
@@ -44,18 +46,53 @@ class UiCommandError extends Error {
   }
 }
 
+function targetArg(args: Record<string, unknown>) {
+  const target = parseUiTargetSpec(typeof args.target === 'string' ? args.target : '')
+  if (!target) {
+    throw new UiCommandError('invalid_target')
+  }
+  return target
+}
+
+// Marks what Mike would see: if the element is hidden (another workspace, a closed panel, a row the
+// list has not drawn) the target is opened first, the way a link would open it.
+async function highlight(args: Record<string, unknown>): Promise<unknown> {
+  const target = targetArg(args)
+  const find = uiTargetFinder(target)
+  let opened = false
+  if (!isShown(find())) {
+    const outcome = await openUiTarget(target)
+    opened = true
+    if (!outcome.found) {
+      return { found: false, detail: outcome.detail }
+    }
+  }
+  const element = await waitForUiElement(() => {
+    const candidate = find()
+    return isShown(candidate) ? candidate : null
+  })
+  if (!element) {
+    return { found: false, detail: 'element_not_shown' }
+  }
+  const cleared = args.add === true ? 0 : clearUiMarks()
+  const marked = markUiElement(find, {
+    note: typeof args.note === 'string' ? args.note : undefined,
+    untilClick: args.untilClick === true,
+    forSeconds: typeof args.forSeconds === 'number' ? args.forSeconds : undefined
+  })
+  return { found: marked, opened, cleared }
+}
+
 async function runCommand(event: UiAutomationCommandEvent): Promise<unknown> {
   switch (event.op) {
     case 'ping':
       return { pong: true }
-    case 'open': {
-      const spec = typeof event.args.target === 'string' ? event.args.target : ''
-      const target = parseUiTargetSpec(spec)
-      if (!target) {
-        throw new UiCommandError('invalid_target')
-      }
-      return openUiTarget(target)
-    }
+    case 'open':
+      return openUiTarget(targetArg(event.args))
+    case 'highlight':
+      return highlight(event.args)
+    case 'clear':
+      return { cleared: clearUiMarks() }
     default:
       throw new UiCommandError('unsupported_op')
   }

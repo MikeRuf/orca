@@ -1,5 +1,10 @@
 import type { CommandHandler, HandlerContext } from '../dispatch/dispatch'
-import { getOptionalStringFlag, getRequiredStringFlag } from '../arguments/flags'
+import {
+  getOptionalNumberFlag,
+  getOptionalPositiveIntegerFlag,
+  getOptionalStringFlag,
+  getRequiredStringFlag
+} from '../arguments/flags'
 import { printResult } from '../output/command-result-output'
 import { RuntimeClientError, RuntimeRpcFailureError } from '../runtime/connection/types'
 import type { RuntimeWorktreeRecord } from '../../shared/worktree/catalog/runtime-worktree-contracts'
@@ -90,9 +95,13 @@ async function sendCommand(ctx: HandlerContext, params: UiAutomationCommandParam
         if (!answer.ok) {
           return `${where}: error ${answer.error?.code ?? 'unknown'}`
         }
-        const outcome = answer.result as { found?: boolean; detail?: string } | undefined
+        const outcome = answer.result as
+          | { found?: boolean; detail?: string; cleared?: number }
+          | undefined
         if (outcome?.found === undefined) {
-          return `${where}: ok`
+          return outcome?.cleared === undefined
+            ? `${where}: ok`
+            : `${where}: cleared ${outcome.cleared}`
         }
         return `${where}: ${outcome.found ? 'found' : 'not found'}${outcome.detail ? ` (${outcome.detail})` : ''}`
       })
@@ -101,8 +110,15 @@ async function sendCommand(ctx: HandlerContext, params: UiAutomationCommandParam
 }
 
 function timeoutFlag(ctx: HandlerContext): number | undefined {
-  const raw = getOptionalStringFlag(ctx.flags, 'timeout-ms')
-  return raw ? Number(raw) : undefined
+  return getOptionalPositiveIntegerFlag(ctx.flags, 'timeout-ms')
+}
+
+function targetFlag(ctx: HandlerContext): string {
+  const target = getRequiredStringFlag(ctx.flags, 'target')
+  if (!parseUiTargetSpec(target)) {
+    throw new RuntimeClientError('invalid_argument', `Not a UI target: ${target}`)
+  }
+  return target
 }
 
 export const UI_AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
@@ -116,11 +132,25 @@ export const UI_AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
     console.log(link)
   },
   'ui open': async (ctx) => {
-    const target = getRequiredStringFlag(ctx.flags, 'target')
-    if (!parseUiTargetSpec(target)) {
-      throw new RuntimeClientError('invalid_argument', `Not a UI target: ${target}`)
-    }
+    const target = targetFlag(ctx)
     await sendCommand(ctx, { op: 'open', args: { target }, timeoutMs: timeoutFlag(ctx) })
+  },
+  'ui highlight': async (ctx) => {
+    const forSeconds = getOptionalNumberFlag(ctx.flags, 'for')
+    if (forSeconds !== undefined && forSeconds <= 0) {
+      throw new RuntimeClientError('invalid_argument', '--for takes a number of seconds above 0')
+    }
+    const args = {
+      target: targetFlag(ctx),
+      note: getOptionalStringFlag(ctx.flags, 'note'),
+      add: ctx.flags.get('add') === true,
+      untilClick: ctx.flags.get('until-click') === true,
+      forSeconds
+    }
+    await sendCommand(ctx, { op: 'highlight', args, timeoutMs: timeoutFlag(ctx) })
+  },
+  'ui clear': async (ctx) => {
+    await sendCommand(ctx, { op: 'clear', timeoutMs: timeoutFlag(ctx) })
   },
   'ui ping': async (ctx) => {
     await sendCommand(ctx, { op: 'ping', timeoutMs: timeoutFlag(ctx) })
