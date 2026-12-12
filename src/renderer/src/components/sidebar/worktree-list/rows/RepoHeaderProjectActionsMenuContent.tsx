@@ -5,6 +5,7 @@ import {
   EyeOff,
   FolderInput,
   FolderTree,
+  Palette,
   // `Shapes` is lucide-react's own export name; exempted in config/oxlint-anti-slop.json.
   Shapes,
   SlidersHorizontal,
@@ -64,13 +65,15 @@ export function RepoHeaderProjectActionsMenuContent({
   hostRepos,
   label,
   projectGroups,
-  actions
+  actions,
+  onCustomizeAppearance
 }: {
   repo: Repo
   hostRepos?: ReadonlyMap<string, Repo>
   label: string
   projectGroups: readonly ProjectGroup[]
   actions: RepoHeaderProjectActions
+  onCustomizeAppearance: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   return (
@@ -95,6 +98,10 @@ export function RepoHeaderProjectActionsMenuContent({
       >
         <Shapes className="size-3.5" />
         {t('auto.components.sidebar.WorktreeList.e82d3589a1', 'Change Project Icon')}
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={onCustomizeAppearance}>
+        <Palette className="size-3.5" />
+        {t('auto.components.sidebar.WorktreeList.customizeAppearance', 'Customize Appearance…')}
       </DropdownMenuItem>
       {isGitRepoKind(repo) ? (
         <DropdownMenuItem onSelect={() => actions.onOpenWorktreeVisibility(repo)}>
