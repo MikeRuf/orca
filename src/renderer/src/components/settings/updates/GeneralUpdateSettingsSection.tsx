@@ -22,6 +22,14 @@ import { formatUpdateDelayDate } from './update-delay-copy'
 import { useNow } from '@/lib/window-activity/use-now'
 import { isDelayedUpdatePending } from '../../../../../shared/updater/update-delay'
 import { getReleaseNotesUrlForVersion } from '../../../../../shared/updater/release-channel'
+import { describeDevBuild, withDevBuildVersion } from '../../../../../shared/dev-build-label'
+import { DEV_RELEASE_REF } from '@/lib/dev-release-build'
+
+// Guarded: the web client's build does not define the build time.
+const DEV_BUILD = describeDevBuild(
+  DEV_RELEASE_REF,
+  typeof ORCA_BUILD_TIME === 'string' ? ORCA_BUILD_TIME : ''
+)
 import { openAppHttpLinkFromAnchor } from '@/lib/browser/navigation/app-http-link-open'
 
 export function GeneralUpdateSettingsSection({
@@ -111,10 +119,15 @@ export function GeneralUpdateSettingsSection({
         className="space-y-3 py-3"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-sm">
-            {t('settings.general.about.version', 'Orca {{version}}', {
-              version: appVersion ?? '…'
-            })}
+          <span className="flex min-w-0 flex-col gap-0.5">
+            <span className="text-sm">
+              {t('settings.general.about.version', 'Orca {{version}}', {
+                version: appVersion ? withDevBuildVersion(appVersion, DEV_BUILD) : '…'
+              })}
+            </span>
+            {DEV_BUILD ? (
+              <span className="text-xs text-muted-foreground">{DEV_BUILD.note}</span>
+            ) : null}
           </span>
           <Button
             variant="outline"
