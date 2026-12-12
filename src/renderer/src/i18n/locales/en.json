@@ -23322,7 +23322,20 @@
       "htmlViewCode": "Code",
       "htmlViewPreview": "Preview",
       "htmlViewPreviewWaiting": "Preview is available when this code block finishes.",
-      "explicitChatWorkspaceAccess": "Orca doesn't have permission to open this workspace folder. Check the folder's permissions and try again."
+      "explicitChatWorkspaceAccess": "Orca doesn't have permission to open this workspace folder. Check the folder's permissions and try again.",
+      "processes": {
+        "label": "Processes this chat started",
+        "title": "Processes",
+        "agent": "agent",
+        "stop": "Stop {{name}}",
+        "stopped": "Stop sent",
+        "stopRefused": "Could not stop it",
+        "loadFailed": "Could not read the process list.",
+        "unsupported": "Process lists are available when the chat runs on a Linux host.",
+        "resize": "Drag to resize",
+        "stopButton": "Stop",
+        "agentNote": "Agent processes run the chat itself, so they have no Stop button. Closing the chat ends them."
+      }
     },
     "tab": {
       "bar": {
