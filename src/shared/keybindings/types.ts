@@ -84,6 +84,8 @@ export type KeybindingActionId =
   | 'tab.toggleLast'
   | 'tab.cycleFavorites'
   | 'tab.cycleFavoritesBackward'
+  | 'tab.cycleRecent'
+  | 'tab.cycleRecentBackward'
   | 'tab.nextTerminal'
   | 'tab.previousTerminal'
   | 'tab.selectByIndex'
