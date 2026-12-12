@@ -9,6 +9,9 @@ import { HostSectionHeaderMenu } from './HostSectionHeaderMenu'
 import { stopRepoHeaderMenuEvent } from './header-event-guards'
 import { getHostHeaderDetail } from './host-header-detail'
 import { getVmStateLabel, VmStateIcon } from '../../workspace-card/surface/WorktreeCardVmStateBadge'
+import { useHostSectionAppearance } from '../host-appearance/host-section-appearance-store'
+import { mixHex, readableTextColor } from '../host-appearance/host-section-appearance'
+import { HOST_HEADER_SIZE_CLASSES, HOST_ICONS } from '../host-appearance/host-section-look-ui'
 
 function SectionMetricsBadge({ count }: { count: number }): React.JSX.Element {
   const t = useTranslate()
@@ -104,6 +107,13 @@ export function HostSectionHeader({
   // A suspended VM is asleep on purpose: muted like disconnected, but never an error.
   const isSuspended = row.health === 'suspended'
   const detail = getHostHeaderDetail(row, t)
+  const appearance = useHostSectionAppearance()
+  const look = appearance.hosts[row.hostId]
+  const size = HOST_HEADER_SIZE_CLASSES[appearance.headerSize]
+  // A blocked host keeps its warning look: attention outranks the chosen color.
+  const headerColor = isBlocked ? undefined : look?.header
+  const CustomIcon = look?.icon ? HOST_ICONS[look.icon as keyof typeof HOST_ICONS] : undefined
+  const iconTone = headerColor ? 'opacity-85' : 'text-muted-foreground'
   return (
     <div className="px-2 pt-1">
       {/* Why: outlined card + server glyph marks hosts as machines, not mere groups. */}
@@ -111,17 +121,34 @@ export function HostSectionHeader({
         role="button"
         tabIndex={0}
         data-host-header-drag-id={row.hostId}
+        data-host-header-colored={headerColor ? '' : undefined}
         aria-expanded={!row.collapsed}
         className={cn(
-          'group/host-header flex h-8 w-full cursor-pointer items-center gap-2 rounded-md border px-2 text-left transition-all',
+          'group/host-header flex w-full cursor-pointer items-center gap-2 rounded-md border px-2 text-left transition-all',
+          size.card,
           onDragPointerDown && 'cursor-grab active:cursor-grabbing',
-          isBlocked
-            ? 'border-destructive/40 bg-destructive/10'
-            : isDisconnected || isSuspended
-              ? 'border-worktree-sidebar-border/70 bg-worktree-sidebar-accent/35 text-muted-foreground'
-              : 'border-worktree-sidebar-border bg-worktree-sidebar-accent/70',
+          headerColor
+            ? cn(
+                // The actions button paints muted text; on a colored card it follows the label.
+                '[&_[data-host-header-action]_button]:text-inherit',
+                (isDisconnected || isSuspended) && 'opacity-70'
+              )
+            : isBlocked
+              ? 'border-destructive/40 bg-destructive/10'
+              : isDisconnected || isSuspended
+                ? 'border-worktree-sidebar-border/70 bg-worktree-sidebar-accent/35 text-muted-foreground'
+                : 'border-worktree-sidebar-border bg-worktree-sidebar-accent/70',
           dragging && 'pointer-events-none opacity-0'
         )}
+        style={
+          headerColor
+            ? {
+                backgroundColor: headerColor,
+                borderColor: mixHex(headerColor, '#000000', 0.25),
+                color: readableTextColor(headerColor)
+              }
+            : undefined
+        }
         onPointerDown={onDragPointerDown}
         onClick={onToggle}
         onKeyDown={(e) => {
@@ -133,18 +160,27 @@ export function HostSectionHeader({
       >
         {row.vmState ? (
           <VmHostIcon state={row.vmState} muted={isSuspended} />
+        ) : CustomIcon ? (
+          <CustomIcon
+            className={cn(size.icon, 'shrink-0', iconTone, isDisconnected && 'opacity-60')}
+          />
         ) : isDisconnected ? (
-          <ServerOff className="size-3.5 shrink-0 text-muted-foreground/80" />
+          <ServerOff className={cn(size.icon, 'shrink-0', iconTone, 'opacity-80')} />
         ) : (
-          <Server className="size-3.5 shrink-0 text-muted-foreground" />
+          <Server className={cn(size.icon, 'shrink-0', iconTone)} />
         )}
         {row.vmState ? null : <HostHeaderHealthIcon health={row.health} />}
         {/* Why: badge hugs the label (like repo headers) instead of floating by the hover controls. */}
         <div className="flex min-w-0 flex-1 items-center gap-1.5">
           <span
             className={cn(
-              'min-w-0 truncate text-[12px] font-semibold leading-4',
-              isDisconnected || isSuspended ? 'text-muted-foreground' : 'text-foreground'
+              'min-w-0 truncate font-semibold',
+              size.label,
+              headerColor
+                ? undefined
+                : isDisconnected || isSuspended
+                  ? 'text-muted-foreground'
+                  : 'text-foreground'
             )}
           >
             {translateHostDisplayLabel(row)}
@@ -152,8 +188,13 @@ export function HostSectionHeader({
           {detail ? (
             <span
               className={cn(
-                'shrink-0 truncate text-[10px] leading-3.5',
-                detail.isWarning ? 'text-destructive' : 'text-muted-foreground/70'
+                'shrink-0 truncate leading-3.5',
+                size.detail,
+                detail.isWarning
+                  ? 'text-destructive'
+                  : headerColor
+                    ? 'opacity-75'
+                    : 'text-muted-foreground/70'
               )}
             >
               {detail.text}
@@ -161,7 +202,12 @@ export function HostSectionHeader({
           ) : null}
           <SectionMetricsBadge count={row.count} />
         </div>
-        <div className="flex size-4 shrink-0 items-center justify-center text-muted-foreground/60 can-hover:opacity-0 transition-opacity group-hover/host-header:opacity-100">
+        <div
+          className={cn(
+            'flex size-4 shrink-0 items-center justify-center can-hover:opacity-0 transition-opacity group-hover/host-header:opacity-100',
+            !headerColor && 'text-muted-foreground/60'
+          )}
+        >
           <ChevronDown
             className={cn('size-3.5 transition-transform', row.collapsed && '-rotate-90')}
           />
