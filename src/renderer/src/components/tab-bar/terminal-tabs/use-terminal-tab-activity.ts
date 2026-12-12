@@ -31,7 +31,10 @@ function sameTabForegroundEntries(a: TabForegroundEntries, b: TabForegroundEntri
 }
 
 /** One tab's status selector; store writes that leave this tab's inputs untouched reuse the last answer. */
-function createActivityStatusSelector(): (input: ActivityStatusInput) => TerminalTabActivityStatus {
+// Exported for the sidebar's favorite tabs (FavoriteTabWaitingMark), which read the same status.
+export function createActivityStatusSelector(): (
+  input: ActivityStatusInput
+) => TerminalTabActivityStatus {
   let last: {
     tabId: string
     title: string
