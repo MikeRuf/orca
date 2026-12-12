@@ -2,6 +2,7 @@ import React, { useCallback, useState } from 'react'
 import {
   AlertTriangle,
   Link2,
+  Palette,
   Pencil,
   Plug,
   Play,
@@ -35,6 +36,7 @@ import type { HostHeaderRow } from '../../../../../../shared/sidebar-list/hosts/
 import { buildHostHeaderMenuModel } from '../../host-lifecycle/host-header-menu-items'
 import { selectStartableStoppedWslDistro } from '../../../wsl-host-stopped/use-stopped-wsl-host'
 import { HostRenameDialog } from '../../host-lifecycle/HostRenameDialog'
+import { HostAppearanceDialog } from '../host-appearance/HostAppearanceDialog'
 import { HostRemoveDialog } from '../../host-lifecycle/HostRemoveDialog'
 import { RuntimeRepairDialog } from '../../../runtime-access/RuntimeRepairDialog'
 import { resolveHostRemoval } from '../../host-lifecycle/host-rename-remove'
@@ -77,6 +79,7 @@ export function HostSectionHeaderMenuBody({
 }): React.JSX.Element {
   const t = useTranslate()
   const [renameOpen, setRenameOpen] = useState(false)
+  const [appearanceOpen, setAppearanceOpen] = useState(false)
   const [removeOpen, setRemoveOpen] = useState(false)
   const [repairOpen, setRepairOpen] = useState(false)
   const mountedRef = useMountedRef()
@@ -261,6 +264,10 @@ export function HostSectionHeaderMenuBody({
             {t('auto.components.sidebar.HostSectionHeaderMenu.8d1e2f3a4b', 'Rename…')}
           </DropdownMenuItem>
         )}
+        <DropdownMenuItem onSelect={() => setAppearanceOpen(true)}>
+          <Palette className="size-3.5" />
+          {t('auto.components.sidebar.HostSectionHeaderMenu.appearance', 'Color and icon…')}
+        </DropdownMenuItem>
         {model.actions.includes('ssh-reconnect') && (
           <DropdownMenuItem onSelect={() => void runSshAction('connect')}>
             <Plug className="size-3.5" />
@@ -297,6 +304,12 @@ export function HostSectionHeaderMenuBody({
           </>
         )}
       </DropdownMenuContent>
+      <HostAppearanceDialog
+        open={appearanceOpen}
+        onOpenChange={setAppearanceOpen}
+        hostId={row.hostId}
+        label={translateHostDisplayLabel(row)}
+      />
       <HostRenameDialog
         open={renameOpen}
         onOpenChange={setRenameOpen}
