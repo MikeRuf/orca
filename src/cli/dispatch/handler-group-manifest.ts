@@ -294,5 +294,15 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
     name: 'ports',
     keys: ['ports'],
     load: async () => (await import('../workspace-ports/ports.js')).PORTS_HANDLERS
+  },
+  {
+    name: 'ui',
+    keys: ['ui link', 'ui open', 'ui highlight', 'ui clear', 'ui inspect', 'ui ping'],
+    load: async () => (await import('../ui/ui-automation.js')).UI_AUTOMATION_HANDLERS
+  },
+  {
+    name: 'ui-settings',
+    keys: ['ui settings rows', 'ui settings get', 'ui settings set'],
+    load: async () => (await import('../ui/ui-settings.js')).UI_SETTINGS_HANDLERS
   }
 ]
