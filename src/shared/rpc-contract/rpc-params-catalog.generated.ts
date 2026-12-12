@@ -604,6 +604,10 @@ import {
 } from './host-management/orcad-migration-params'
 import { RecipeVmWakeParams } from './host-management/recipe-vm-wake-params'
 import { ClientCapabilitiesUpdate } from './host-management/runtime-client-capabilities-params'
+import {
+  EnvironmentSshAccessLink,
+  EnvironmentSshAccessUnlink
+} from './host-management/runtime-ssh-access-params'
 import { StatusGetParams } from './host-management/status-params'
 import { JiraFavouriteFilterParams } from './jira/jira-favourite-filter-params'
 import {
@@ -1634,6 +1638,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'emulator.type': TypeParams,
   'emulator.unregisterActive': EmulatorUnregisterActiveParams,
   'environment.doctor': EnvironmentDoctorParams,
+  'environmentSshAccess.link': EnvironmentSshAccessLink,
+  'environmentSshAccess.unlink': EnvironmentSshAccessUnlink,
   'files.browseServerDir': ServerDirectoryBrowse,
   'files.commitUpload': FileCommitUpload,
   'files.copy': FileCopy,
