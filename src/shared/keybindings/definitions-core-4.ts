@@ -205,6 +205,33 @@ export const KEYBINDING_DEFINITION_CORE_4: readonly KeybindingDefinition[] = [
     allowInTerminal: true
   },
   {
+    id: 'tab.cycleRecent',
+    title: 'Cycle through recent tabs (any workspace)',
+    group: 'Tab Navigation',
+    scope: 'tabs',
+    searchKeywords: ['shortcut', 'tab', 'recent', 'history', 'cycle', 'switch', 'workspace'],
+    defaultBindings: platformBindings(['Alt+R']),
+    allowInTerminal: true
+  },
+  {
+    id: 'tab.cycleRecentBackward',
+    title: 'Cycle through recent tabs backward (any workspace)',
+    group: 'Tab Navigation',
+    scope: 'tabs',
+    searchKeywords: [
+      'shortcut',
+      'tab',
+      'recent',
+      'history',
+      'cycle',
+      'switch',
+      'workspace',
+      'backward'
+    ],
+    defaultBindings: platformBindings(['Alt+Shift+R']),
+    allowInTerminal: true
+  },
+  {
     id: 'tab.moveLeft',
     title: 'Move active tab left',
     group: 'Tabs',

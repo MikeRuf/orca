@@ -3,6 +3,7 @@ import {
   sanitizeSidebarSurfaceStyle,
   type RepoSidebarSurfaceStyle
 } from '../../../shared/repo-sidebar-style'
+import { RECENT_TABS_HISTORY_LIMIT } from './recent-tabs-config'
 
 /** A tab by identity; names are read live from the app, the snapshot only covers a closed tab. */
 export type TabShortcut = {
@@ -25,7 +26,8 @@ type TabShortcutsState = {
 
 // Kept in the app's own storage: these are this desktop's navigation habits, not project data.
 const STORAGE_KEY = 'orca.tabShortcuts.v1'
-const MAX_RECENTS = 12
+// The whole history behind Show more; recent-tabs-config decides how much of it the list shows.
+const MAX_RECENTS = RECENT_TABS_HISTORY_LIMIT
 
 function sameTab(
   a: Pick<TabShortcut, 'worktreeId' | 'tabId'>,
