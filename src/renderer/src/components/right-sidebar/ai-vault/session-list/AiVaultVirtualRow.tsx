@@ -210,6 +210,7 @@ export const AiVaultVirtualRow = memo(function AiVaultVirtualRow({
       ref={measureElement}
       data-index={index}
       data-selected={selected ? 'true' : undefined}
+      data-ai-vault-session-id={row.type === 'session' ? row.session.sessionId : undefined}
       className={cn(
         'left-0 w-full',
         row.type === 'session' && 'ai-vault-session-row',

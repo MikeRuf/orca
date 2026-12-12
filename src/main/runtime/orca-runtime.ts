@@ -1,4 +1,5 @@
 import { announceAgentCliUpdatesFinished } from '../agent-cli-update/agent-cli-update-events'
+import { installUiAutomationRelay } from '../ui-automation/ui-automation-relay'
 import type { AgentMessageSource } from '../../shared/agent-session/journal/agent-session-message-source'
 import { chatMailPlace } from '../external-conversations/external-conversation-links'
 import * as botGroups from '../bots/bot-group-runtime'
@@ -203,6 +204,7 @@ class OrcaRuntimeService extends OrcaRuntimeWithRelayHostNotices {
     publishNativeChatPreferenceChanges(this.store, (event) => this.emitClientEvent(event))
     publishSettingsChanges(this.store, (event) => this.emitClientEvent(event))
     announceAgentCliUpdatesFinished((event) => this.emitClientEvent(event))
+    installUiAutomationRelay((event) => this.emitClientEvent(event))
     this.botSessions = botSessionHooks(this)
     this.botChatTreeIndex = runtimeBotChatTreeIndex(this)
     this.automation.botChat = botGroups.withGroupRoomChats(this, this.automation.botChat)

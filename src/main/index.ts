@@ -2,6 +2,7 @@ import { installOversizeImageShrinker } from './claude/structured/dispatch/overs
 import { shrinkImageWithNativeImage } from './window/native-image-shrink'
 import { app, clipboard, dialog, type BrowserWindow } from 'electron'
 import { isRoutedOrcaDeepLink } from './startup/open-routing/orca-deep-link-url'
+import { captureOrcaUiLink } from './ui-automation/ui-automation-os-links'
 import { createMacAppActivationHandler } from './window/activation/macos-app-activation'
 import {
   isBackgroundLaunch,
@@ -106,6 +107,7 @@ function requestDesktopActivation(argv: readonly string[] = []): void {
     state.mainWindow?.webContents.send('ui:openPluginInstallLink', link)
   })
   state.osOpenedDocuments.capture(argv, publishOsOpenedDocuments)
+  captureOrcaUiLink(argv, state.mainWindow)
   // Duplicate serve launches must not activate a desktop on a headless server (#11935).
   if (!shouldActivateDesktopForSecondInstance(argv)) {
     return
@@ -208,6 +210,7 @@ if (preflightReady) {
   })
   state.deepLinks.capture(process.argv)
   state.pluginInstallLinks.capture(process.argv)
+  captureOrcaUiLink(process.argv)
   // The first renderer pulls on mount; nothing listens this early.
   state.osOpenedDocuments.capture(process.argv)
   registerMainProcessIpcHandlers()
