@@ -2214,6 +2214,13 @@ html.native-shell .app-layout {
   color: #dc2626 !important;
 }
 
+/* The host chip paints its icon in the text color readable on the host's header color; a favorite's
+   own text color (!important on every descendant) would otherwise tint it, e.g. a red house on green. */
+.favorite-tab-host-chip[style],
+[data-project-sidebar-text] .favorite-tab-host-chip[style] {
+  color: var(--favorite-host-chip-fg) !important;
+}
+
 @keyframes favorite-tab-waiting-flash {
   50% {
     opacity: 0;
