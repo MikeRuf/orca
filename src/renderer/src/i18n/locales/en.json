@@ -27050,6 +27050,8 @@
       "tabToggleLast": "Back to the last tab (any workspace)",
       "tabCycleFavorites": "Cycle through favorite tabs",
       "tabCycleFavoritesBackward": "Cycle through favorite tabs backward",
+      "tabCycleRecent": "Cycle through recent tabs (any workspace)",
+      "tabCycleRecentBackward": "Cycle through recent tabs backward (any workspace)",
       "eca3c9fdd7": "Select tab 1–9",
       "53ae577e44": "Go forward in browser",
       "324e886c0f": "Go to previous change",
