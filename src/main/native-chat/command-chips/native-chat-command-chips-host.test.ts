@@ -1,4 +1,4 @@
-import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -19,9 +19,20 @@ const session: NativeChatCommandChipSession = {
   cwd: '/does/not/exist'
 }
 
-async function writeConfig(entries: unknown[]): Promise<void> {
-  await mkdir(join(home, '.claude'), { recursive: true })
-  await writeFile(join(home, '.claude', 'orca-chat-commands.json'), JSON.stringify({ entries }))
+function config(entries: unknown[]): string {
+  return JSON.stringify({ entries })
+}
+
+/** Writes {mode, wait, session} to the state file, the way a tool's "set" command would. */
+function setter(stateFile: string, key: string): unknown[] {
+  return [
+    NODE,
+    '-e',
+    `const fs=require('fs');const p=${JSON.stringify(stateFile)};const s=fs.existsSync(p)?JSON.parse(fs.readFileSync(p,'utf8')):{};s[${JSON.stringify(key)}]=process.argv[1];if(process.argv[3]!==undefined)s.wait=process.argv[3];s.session=process.argv[2];fs.writeFileSync(p,JSON.stringify(s))`,
+    '{choice}',
+    '{sessionId}',
+    ['{wait}']
+  ]
 }
 
 function entry(stateFile: string): Record<string, unknown> {
@@ -39,14 +50,7 @@ function entry(stateFile: string): Record<string, unknown> {
       choice: '{mode}'
     },
     choices: [{ id: 'off' }, { id: 'mike', fields: [{ name: 'wait', type: 'number' }] }],
-    run: [
-      NODE,
-      '-e',
-      `require('fs').writeFileSync(${JSON.stringify(stateFile)},JSON.stringify({mode:process.argv[1],wait:process.argv[3]??null,session:process.argv[2]}))`,
-      '{choice}',
-      '{sessionId}',
-      ['{wait}']
-    ]
+    run: setter(stateFile, 'mode')
   }
 }
 
@@ -60,28 +64,36 @@ afterEach(async () => {
 
 describe('command chips host', () => {
   it('shows no chips without a config', async () => {
-    expect(await listNativeChatCommandChips(session, home)).toEqual({ status: 'ok', chips: [] })
+    expect(await listNativeChatCommandChips(session, undefined, home)).toEqual({
+      status: 'ok',
+      chips: []
+    })
+    expect(await listNativeChatCommandChips(session, '  ', home)).toEqual({
+      status: 'ok',
+      chips: []
+    })
   })
 
-  it('reports an invalid config with its path', async () => {
-    await mkdir(join(home, '.claude'))
-    await writeFile(join(home, '.claude', 'orca-chat-commands.json'), '[{"id":"x"}]')
-    const result = await listNativeChatCommandChips(session, home)
+  it('reports an invalid config', async () => {
+    const result = await listNativeChatCommandChips(session, '[{"id":"x"}]', home)
     expect(result.status).toBe('invalid')
   })
 
   it('reads the status, runs a choice, and returns the new status', async () => {
     const state = join(home, 'state.json')
-    await writeConfig([entry(state)])
-    const before = await listNativeChatCommandChips(session, home)
+    const text = config([entry(state)])
+    const before = await listNativeChatCommandChips(session, text, home)
     expect(before.status === 'ok' && before.chips[0]).toMatchObject({
       statusText: 'off',
-      currentChoice: 'off'
+      currentChoice: 'off',
+      hasDefault: false,
+      defaultChoice: null
     })
 
     const ran = await runNativeChatCommandChip(
       session,
       { chipId: 'modes', choiceId: 'mike', values: { wait: '15', other: 'ignored' } },
+      text,
       home
     )
     expect(ran).toMatchObject({
@@ -97,12 +109,50 @@ describe('command chips host', () => {
   })
 
   it('refuses a choice the config does not have', async () => {
-    await writeConfig([entry(join(home, 'state.json'))])
+    const text = config([entry(join(home, 'state.json'))])
     const ran = await runNativeChatCommandChip(
       session,
       { chipId: 'modes', choiceId: 'rm', values: {} },
+      text,
       home
     )
     expect(ran.status).toBe('refused')
+    const noDefault = await runNativeChatCommandChip(
+      session,
+      { chipId: 'modes', choiceId: 'off', values: {}, target: 'default' },
+      text,
+      home
+    )
+    expect(noDefault.status).toBe('refused')
+  })
+
+  it('sets the default for new chats with the default command', async () => {
+    const state = join(home, 'state.json')
+    const text = config([
+      {
+        ...entry(state),
+        status: {
+          ...(entry(state).status as object),
+          run: [
+            NODE,
+            '-e',
+            `const fs=require('fs');const p=${JSON.stringify(state)};process.stdout.write(fs.existsSync(p)?fs.readFileSync(p,'utf8'):JSON.stringify({mode:'off',global_mode:'off'}))`
+          ]
+        },
+        default: { run: setter(state, 'global_mode'), choice: '{global_mode}' }
+      }
+    ])
+    const ran = await runNativeChatCommandChip(
+      session,
+      { chipId: 'modes', choiceId: 'mike', values: { wait: '5' }, target: 'default' },
+      text,
+      home
+    )
+    expect(ran).toMatchObject({
+      status: 'ran',
+      exitCode: 0,
+      chip: { hasDefault: true, defaultChoice: 'mike' }
+    })
+    expect(JSON.parse(await readFile(state, 'utf8'))).toMatchObject({ global_mode: 'mike' })
   })
 })

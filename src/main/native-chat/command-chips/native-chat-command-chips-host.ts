@@ -1,15 +1,14 @@
 // Runs a composer chip's commands on the chat's own host: no shell, in the chat's folder, with the
 // chat's agent session id. The renderer sends only an entry id, a choice id and field values; the
-// commands themselves come from the config file on this host, so a page cannot run anything else.
+// commands themselves come from this host's own settings, so a page cannot run anything else.
 
 import { execFile } from 'node:child_process'
-import { readFile, stat } from 'node:fs/promises'
+import { stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import {
   buildNativeChatCommandChipArgv,
   expandNativeChatCommandChipTemplate,
-  NATIVE_CHAT_COMMAND_CHIPS_FILE,
   nativeChatCommandChipApplies,
   nativeChatCommandChipRunValues,
   parseNativeChatCommandChipsConfig,
@@ -17,6 +16,7 @@ import {
   type NativeChatCommandChipRunResult,
   type NativeChatCommandChipsConfig,
   type NativeChatCommandChipsResult,
+  type NativeChatCommandChipTarget,
   type NativeChatCommandChipView
 } from '../../../shared/native-chat/command-chips/native-chat-command-chips'
 
@@ -32,21 +32,9 @@ export type NativeChatCommandChipSession = {
   cwd: string
 }
 
-export function nativeChatCommandChipsConfigPath(home = homedir()): string {
-  return join(home, NATIVE_CHAT_COMMAND_CHIPS_FILE)
-}
-
-async function readConfig(
-  path: string
-): Promise<NativeChatCommandChipsConfig | null | { invalid: string }> {
-  let text: string
+function readConfig(text: string | undefined): NativeChatCommandChipsConfig | { invalid: string } {
   try {
-    text = await readFile(path, 'utf-8')
-  } catch {
-    return null
-  }
-  try {
-    return parseNativeChatCommandChipsConfig(text)
+    return parseNativeChatCommandChipsConfig(text ?? '')
   } catch (error) {
     return { invalid: error instanceof Error ? error.message : String(error) }
   }
@@ -125,7 +113,9 @@ async function viewOf(
     choices: item.choices,
     statusText: null,
     currentChoice: null,
-    values: {}
+    values: {},
+    hasDefault: Boolean(item.default),
+    defaultChoice: null
   }
   if (!item.status) {
     return base
@@ -165,24 +155,29 @@ async function viewOf(
       ? expandNativeChatCommandChipTemplate(item.status.text, parsed)
       : null,
     currentChoice: item.choices.some((c) => c.id === choice) ? choice : null,
-    values
+    values,
+    defaultChoice: knownChoice(item, item.default?.choice, parsed)
   }
+}
+
+function knownChoice(
+  item: NativeChatCommandChipEntry,
+  template: string | undefined,
+  parsed: Record<string, unknown>
+): string | null {
+  const choice = template ? expandNativeChatCommandChipTemplate(template, parsed) : ''
+  return item.choices.some((c) => c.id === choice) ? choice : null
 }
 
 /** The chips for one chat, each with its current status. */
 export async function listNativeChatCommandChips(
   session: NativeChatCommandChipSession,
+  configText: string | undefined,
   home = homedir()
 ): Promise<NativeChatCommandChipsResult> {
-  const config = await readConfig(nativeChatCommandChipsConfigPath(home))
-  if (config === null) {
-    return { status: 'ok', chips: [] }
-  }
+  const config = readConfig(configText)
   if ('invalid' in config) {
-    return {
-      status: 'invalid',
-      message: `${nativeChatCommandChipsConfigPath(home)}: ${config.invalid}`
-    }
+    return { status: 'invalid', message: `Settings > Chat > Composer chips: ${config.invalid}` }
   }
   const entries = config.entries.filter((item) =>
     nativeChatCommandChipApplies(item, session.agent, process.platform)
@@ -193,15 +188,18 @@ export async function listNativeChatCommandChips(
 /** Run one entry's command for a choice and the values typed into its fields. */
 export async function runNativeChatCommandChip(
   session: NativeChatCommandChipSession,
-  request: { chipId: string; choiceId: string; values: Record<string, string> },
+  request: {
+    chipId: string
+    choiceId: string
+    values: Record<string, string>
+    target?: NativeChatCommandChipTarget
+  },
+  configText: string | undefined,
   home = homedir()
 ): Promise<NativeChatCommandChipRunResult> {
-  const config = await readConfig(nativeChatCommandChipsConfigPath(home))
-  if (config === null || 'invalid' in config) {
-    return {
-      status: 'refused',
-      message: config === null ? 'No chip config on this host' : config.invalid
-    }
+  const config = readConfig(configText)
+  if ('invalid' in config) {
+    return { status: 'refused', message: config.invalid }
   }
   const item = config.entries.find(
     (e) =>
@@ -217,8 +215,12 @@ export async function runNativeChatCommandChip(
   } catch (error) {
     return { status: 'refused', message: error instanceof Error ? error.message : String(error) }
   }
+  const template = request.target === 'default' ? item.default?.run : item.run
+  if (!template) {
+    return { status: 'refused', message: 'This chip has no default for new chats' }
+  }
   const argv = buildNativeChatCommandChipArgv(
-    item.run,
+    template,
     { ...values, ...sessionValues(session), choice: choice.id },
     home
   )

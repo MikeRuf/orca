@@ -10,7 +10,7 @@ export type NativeChatComposerUsage = {
   contextUsage: NativeChatContextUsageSummary | null
   accountUsage: React.ReactNode
   processMonitor: React.ReactNode
-  /** Chips from the host's ~/.claude/orca-chat-commands.json. */
+  /** Chips from the host's nativeChatCommandChips setting. */
   commandChips: NativeChatComposerControl[]
 }
 

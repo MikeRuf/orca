@@ -1,10 +1,15 @@
 // Config-driven chips in the chat composer: each entry names a command-line tool, the command
 // that reads its current state for a chat, and the choices (with fields) that set it. The config
-// is a JSON file on the chat's host, so one entry serves every chat on every machine that syncs it.
+// is JSON text in the host's own settings (nativeChatCommandChips), edited in Settings > Chat, so
+// it is Orca's data; keeping it the same across machines is left to a tool outside Orca.
 //
 // Pure logic only (parsing, templates, argument building); the host runs the commands.
 
-export const NATIVE_CHAT_COMMAND_CHIPS_FILE = '.claude/orca-chat-commands.json'
+/** The host-owned setting, composed into GlobalSettings. */
+export type NativeChatCommandChipsSettings = {
+  /** Composer chips config as JSON text; blank means no chips. */
+  nativeChatCommandChips?: string
+}
 
 export type NativeChatCommandChipFieldType = 'text' | 'textarea' | 'number'
 
@@ -45,7 +50,17 @@ export type NativeChatCommandChipEntry = {
   }
   choices: NativeChatCommandChipChoice[]
   run: NativeChatCommandChipArg[]
+  /** What new chats start with, for a tool that has such a default: the chip then offers
+   *  "This chat" and "New chats". {choice} and the fields work as in run. */
+  default?: {
+    run: NativeChatCommandChipArg[]
+    /** The default's choice id, from the same status output, e.g. "{global_mode}". */
+    choice?: string
+  }
 }
+
+/** Which setting a run changes: the chat's own, or the default new chats start with. */
+export type NativeChatCommandChipTarget = 'chat' | 'default'
 
 export type NativeChatCommandChipsConfig = { entries: NativeChatCommandChipEntry[] }
 
@@ -61,6 +76,10 @@ export type NativeChatCommandChipView = {
   currentChoice: string | null
   /** Current field values read from the status output, by field name. */
   values: Record<string, string>
+  /** Whether the entry can also set the default for new chats. */
+  hasDefault: boolean
+  /** The default's current choice id; null when unknown or the entry has none. */
+  defaultChoice: string | null
 }
 
 export type NativeChatCommandChipsResult =
@@ -191,6 +210,18 @@ function entry(value: unknown, where: string): NativeChatCommandChipEntry {
         : { choice: str(value.status.choice, `${where}.status.choice`) })
     }
   }
+  let fallback: NativeChatCommandChipEntry['default']
+  if (value.default !== undefined) {
+    if (!isRecord(value.default)) {
+      throw new Error(`${where}.default must be an object`)
+    }
+    fallback = {
+      run: args(value.default.run, `${where}.default.run`),
+      ...(value.default.choice === undefined
+        ? {}
+        : { choice: str(value.default.choice, `${where}.default.choice`) })
+    }
+  }
   const agents = stringList(value.agents, `${where}.agents`)
   const platforms = stringList(value.platforms, `${where}.platforms`)
   return {
@@ -202,12 +233,16 @@ function entry(value: unknown, where: string): NativeChatCommandChipEntry {
     ...(env ? { env } : {}),
     ...(status ? { status } : {}),
     choices,
-    run: args(value.run, `${where}.run`)
+    run: args(value.run, `${where}.run`),
+    ...(fallback ? { default: fallback } : {})
   }
 }
 
-/** Parse the config file's text; throws with the path of the first bad value. */
+/** Parse the setting's text; throws with the path of the first bad value. Blank means no chips. */
 export function parseNativeChatCommandChipsConfig(text: string): NativeChatCommandChipsConfig {
+  if (text.trim() === '') {
+    return { entries: [] }
+  }
   let raw: unknown
   try {
     raw = JSON.parse(text)

@@ -237,7 +237,8 @@ export const RunCommandChipParams = lazyZodSchema(() =>
       sessionId: SessionId,
       chipId: z.string().min(1).max(64),
       choiceId: z.string().min(1).max(64),
-      values: z.record(z.string().max(64), z.string().max(4000))
+      values: z.record(z.string().max(64), z.string().max(4000)),
+      target: z.enum(['chat', 'default']).optional()
     })
     .strict()
 )

@@ -17,6 +17,11 @@ import {
 } from '../../../../../native-chat/command-chips/native-chat-command-chips-host'
 import type { RpcContext } from '../../../core'
 
+/** This host's own chip config: the commands run here, so they come from here. */
+function chipsConfig(ctx: RpcContext): string | undefined {
+  return ctx.runtime.requireStore().getSettings().nativeChatCommandChips
+}
+
 type Resolved = { session: NativeChatCommandChipSession } | { refused: string }
 
 async function resolveSession(ctx: RpcContext, sessionId: string): Promise<Resolved> {
@@ -57,7 +62,7 @@ export const STRUCTURED_AGENT_SESSION_COMMAND_CHIP_METHODS = [
       if ('refused' in resolved) {
         return { status: 'unsupported', reason: resolved.refused }
       }
-      return listNativeChatCommandChips(resolved.session)
+      return listNativeChatCommandChips(resolved.session, chipsConfig(ctx))
     }
   }),
   defineMethod({
@@ -65,14 +70,18 @@ export const STRUCTURED_AGENT_SESSION_COMMAND_CHIP_METHODS = [
     permission: 'workspace',
     params: RunCommandChipParams,
     handler: async (
-      { sessionId, chipId, choiceId, values },
+      { sessionId, chipId, choiceId, values, target },
       ctx
     ): Promise<NativeChatCommandChipRunResult> => {
       const resolved = await resolveSession(ctx, sessionId)
       if ('refused' in resolved) {
         return { status: 'refused', message: resolved.refused }
       }
-      return runNativeChatCommandChip(resolved.session, { chipId, choiceId, values })
+      return runNativeChatCommandChip(
+        resolved.session,
+        { chipId, choiceId, values, ...(target ? { target } : {}) },
+        chipsConfig(ctx)
+      )
     }
   })
 ]

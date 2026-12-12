@@ -34,6 +34,22 @@ describe('command chip config', () => {
     expect(fromArray.entries[0]!.choices[1]!.fields[0]!.label).toBe('wait')
   })
 
+  it('reads an optional default and treats blank text as no chips', () => {
+    const parsed = parseNativeChatCommandChipsConfig(
+      JSON.stringify([
+        { ...SURVEYS, default: { run: ['tool', 'set', '{choice}', '--global'], choice: '{g}' } }
+      ])
+    )
+    expect(parsed.entries[0]!.default).toEqual({
+      run: ['tool', 'set', '{choice}', '--global'],
+      choice: '{g}'
+    })
+    expect(() =>
+      parseNativeChatCommandChipsConfig(JSON.stringify([{ ...SURVEYS, default: { run: [] } }]))
+    ).toThrow(/default.run/)
+    expect(parseNativeChatCommandChipsConfig('')).toEqual({ entries: [] })
+  })
+
   it('rejects duplicate ids, reserved field names and bad JSON', () => {
     expect(() => parseNativeChatCommandChipsConfig(JSON.stringify([SURVEYS, SURVEYS]))).toThrow(
       /twice/

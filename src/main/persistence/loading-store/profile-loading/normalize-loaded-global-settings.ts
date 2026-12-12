@@ -179,6 +179,10 @@ export function normalizeLoadedGlobalSettings(
     nativeChatShellEnvironmentVariables: normalizeNativeChatShellEnvironmentVariables(
       parsed.settings?.nativeChatShellEnvironmentVariables
     ),
+    nativeChatCommandChips:
+      typeof parsed.settings?.nativeChatCommandChips === 'string'
+        ? parsed.settings.nativeChatCommandChips
+        : '',
     // Old clients identify hosts with per-chat permissions through this valid value.
     nativeChatPermissionMode: publishedLegacyChatPermissionMode({
       ...parsed.settings,

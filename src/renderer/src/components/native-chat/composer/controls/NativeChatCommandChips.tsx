@@ -1,5 +1,6 @@
-// Config-driven composer chips (~/.claude/orca-chat-commands.json on the chat's host): each shows a
-// tool's current state for this chat, e.g. "Surveys: mike-ai", and opens a form that sets it.
+// Config-driven composer chips (Settings > Chat > Composer chips, on the chat's host): each shows a
+// tool's current state for this chat, e.g. "Surveys: mike-ai", and opens a form that sets it, for
+// this chat or, when the entry has a default, for new chats.
 // A fork feature: the plugin API has no composer contribution point.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -24,6 +25,7 @@ import { supportsStructuredAgentSessionCommandChips } from '@/runtime/native-cha
 import type {
   NativeChatCommandChipRunResult,
   NativeChatCommandChipsResult,
+  NativeChatCommandChipTarget,
   NativeChatCommandChipView
 } from '../../../../../../shared/native-chat/command-chips/native-chat-command-chips'
 import type { NativeChatStructuredComposerTransport } from '../submit/native-chat-structured-composer-transport'
@@ -52,6 +54,7 @@ function NativeChatCommandChip({
 }): React.JSX.Element {
   const t = useTranslate()
   const [open, setOpen] = useState(false)
+  const [target, setTarget] = useState<NativeChatCommandChipTarget>('chat')
   const [choiceId, setChoiceId] = useState<string>(chip.currentChoice ?? chip.choices[0]!.id)
   const [values, setValues] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
@@ -61,6 +64,7 @@ function NativeChatCommandChip({
 
   // Opening starts from what is in force now, so Apply never resets a field the user did not touch.
   const reset = useCallback((): void => {
+    setTarget('chat')
     setChoiceId(chip.currentChoice ?? chip.choices[0]!.id)
     const next: Record<string, string> = {}
     for (const c of chip.choices) {
@@ -80,7 +84,7 @@ function NativeChatCommandChip({
       const result = await callStructuredAgentSession<NativeChatCommandChipRunResult>(
         runtimeTargetForOwnerEnvironment(environmentId || null),
         'agentSession.runCommandChip',
-        { sessionId, chipId: chip.id, choiceId: choice.id, values: own }
+        { sessionId, chipId: chip.id, choiceId: choice.id, values: own, target }
       )
       if (result.status === 'refused') {
         setNote({ text: result.message, failed: true })
@@ -163,6 +167,40 @@ function NativeChatCommandChip({
               </span>
             ) : null}
           </div>
+          {chip.hasDefault ? (
+            <div
+              role="radiogroup"
+              aria-label={t('components.native-chat.commandChips.applyTo', 'Apply to')}
+              className="flex rounded-md border border-border p-0.5"
+            >
+              {(['chat', 'default'] as const).map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  role="radio"
+                  aria-checked={target === value}
+                  onClick={() => {
+                    setTarget(value)
+                    setNote(null)
+                    const start = value === 'chat' ? chip.currentChoice : chip.defaultChoice
+                    if (start) {
+                      setChoiceId(start)
+                    }
+                  }}
+                  className={cn(
+                    'flex-1 rounded px-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    target === value
+                      ? 'bg-accent font-medium text-accent-foreground'
+                      : 'text-muted-foreground hover:bg-accent/50'
+                  )}
+                >
+                  {value === 'chat'
+                    ? t('components.native-chat.commandChips.thisChat', 'This chat')
+                    : t('components.native-chat.commandChips.newChats', 'New chats')}
+                </button>
+              ))}
+            </div>
+          ) : null}
           <div role="radiogroup" aria-label={chip.label} className="flex flex-col gap-1">
             {chip.choices.map((c) => (
               <button
@@ -183,6 +221,11 @@ function NativeChatCommandChip({
                   {c.id === chip.currentChoice ? (
                     <span className="rounded-sm bg-muted px-1 py-px text-2xs text-muted-foreground">
                       {t('components.native-chat.commandChips.current', 'current')}
+                    </span>
+                  ) : null}
+                  {chip.hasDefault && c.id === chip.defaultChoice ? (
+                    <span className="rounded-sm bg-muted px-1 py-px text-2xs text-muted-foreground">
+                      {t('components.native-chat.commandChips.default', 'new chats')}
                     </span>
                   ) : null}
                 </span>
