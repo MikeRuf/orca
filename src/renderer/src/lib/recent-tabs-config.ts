@@ -89,6 +89,11 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener)
 }
 
+/** The saved config outside React (the Alt+R switcher reads it on each press). */
+export function readRecentTabsConfig(): RecentTabsConfig {
+  return read()
+}
+
 export function useRecentTabsConfig(): RecentTabsConfig {
   return useSyncExternalStore(subscribe, read, read)
 }
