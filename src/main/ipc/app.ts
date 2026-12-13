@@ -25,6 +25,7 @@ import {
   readPendingDevUpdate,
   startPendingDevUpdateWatch
 } from '../dev-update/pending-dev-update'
+import { isDevUpdateBuild } from '../dev-update/dev-update-check'
 import { startReleasedDevUpdateChecks } from '../dev-update/release-dev-update'
 import { registerMacSymbolicHotkeysProbeHandler } from './keyboard/macos-symbolic-hotkeys-probe'
 import { registerRendererShutdownCheckpointHandler } from './renderer-shutdown-checkpoint'
@@ -254,6 +255,7 @@ export function registerAppHandlers(store: Store, options: RegisterAppHandlersOp
   startPendingDevUpdateWatch(rebuildSystemTrayMenu)
   startReleasedDevUpdateChecks()
   ipcMain.handle('devUpdate:get', () => readPendingDevUpdate())
+  ipcMain.handle('devUpdate:isForkBuild', () => isDevUpdateBuild())
   ipcMain.handle('devUpdate:install', async () => {
     // The helper waits for this process to exit; a normal quit keeps background sessions alive.
     if (!launchPendingDevUpdateInstall()) {

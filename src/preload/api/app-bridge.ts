@@ -4,6 +4,8 @@ import type { MacosUpgradeSupport } from '../../shared/updater/requirements/maco
 import type { FloatingTerminalCwdRequest } from '../../shared/ui-chrome/ui-chrome-types'
 import type { MacCapturedDigitRowChord } from '../../shared/keybindings/macos-symbolic-hotkeys'
 import {
+  DEV_UPDATE_CHECK_ANSWERED_CHANNEL,
+  type DevUpdateCheckAnswer,
   PENDING_DEV_UPDATE_CHANGED_CHANNEL,
   PENDING_DEV_UPDATE_INSTALL_REQUESTED_CHANNEL,
   type PendingDevUpdate
@@ -73,6 +75,13 @@ export const appApi = {
     const listener = (): void => callback()
     ipcRenderer.on(PENDING_DEV_UPDATE_INSTALL_REQUESTED_CHANNEL, listener)
     return () => ipcRenderer.removeListener(PENDING_DEV_UPDATE_INSTALL_REQUESTED_CHANNEL, listener)
+  },
+  isForkBuild: (): Promise<boolean> => ipcRenderer.invoke('devUpdate:isForkBuild'),
+  onDevUpdateCheckAnswered: (callback: (answer: DevUpdateCheckAnswer) => void): (() => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, answer: DevUpdateCheckAnswer): void =>
+      callback(answer)
+    ipcRenderer.on(DEV_UPDATE_CHECK_ANSWERED_CHANNEL, listener)
+    return () => ipcRenderer.removeListener(DEV_UPDATE_CHECK_ANSWERED_CHANNEL, listener)
   },
   restart: (): Promise<void> =>
     prepareAndInvokeAppRestart(

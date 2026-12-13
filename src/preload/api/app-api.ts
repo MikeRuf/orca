@@ -4,7 +4,7 @@ import type { AppIdentity } from '../../shared/app-lifecycle/identity/app-identi
 import type { MacosUpgradeSupport } from '../../shared/updater/requirements/macos-upgrade-support'
 import type { E2EConfig } from '../../shared/app-lifecycle/launch/e2e-config'
 import type { ExecutionHostId } from '../../shared/execution-host/execution-host'
-import type { PendingDevUpdate } from '../../shared/pending-dev-update'
+import type { DevUpdateCheckAnswer, PendingDevUpdate } from '../../shared/pending-dev-update'
 import type {
   WriteTerminalRenderDesyncEvidenceArgs,
   WriteTerminalRenderDesyncEvidenceResult
@@ -45,6 +45,10 @@ export type AppApi = {
   onPendingDevUpdateChanged: (callback: (pending: PendingDevUpdate | null) => void) => () => void
   /** The tray's install item: the window runs the install flow that waits for busy chats. */
   onPendingDevUpdateInstallRequested: (callback: () => void) => () => void
+  /** True for a fork build on a machine where development updates arrive. */
+  isForkBuild: () => Promise<boolean>
+  /** Main answered a "check for updates" about the fork's own builds instead of the official feed. */
+  onDevUpdateCheckAnswered: (callback: (answer: DevUpdateCheckAnswer) => void) => () => void
   restart: () => Promise<void>
   /** Ordinary user quit, like the app menu Quit; close guards may cancel it. */
   quit: () => Promise<void>

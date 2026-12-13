@@ -5,7 +5,16 @@ import { translate } from '@/i18n/i18n'
 
 /** The locally built Orca waiting to be installed (Windows desktop only), or null. */
 export function usePendingDevUpdate(): PendingDevUpdate | null {
-  const [pending, setPending] = useState<PendingDevUpdate | null>(null)
+  return usePendingDevUpdateState().pending
+}
+
+/** `loaded` separates "nothing on offer" from "not asked yet", which a window reload starts in. */
+export function usePendingDevUpdateState(): { pending: PendingDevUpdate | null; loaded: boolean } {
+  const [state, setState] = useState<{ pending: PendingDevUpdate | null; loaded: boolean }>({
+    pending: null,
+    loaded: false
+  })
+  const setPending = (pending: PendingDevUpdate | null): void => setState({ pending, loaded: true })
   useEffect(() => {
     const api = window.api?.app
     if (!api?.getPendingDevUpdate) {
@@ -22,7 +31,7 @@ export function usePendingDevUpdate(): PendingDevUpdate | null {
       off()
     }
   }, [])
-  return pending
+  return state
 }
 
 export function installPendingDevUpdate(): void {

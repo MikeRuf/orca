@@ -8,6 +8,11 @@ import { translate } from '@/i18n/i18n'
 import { installPendingDevUpdate } from './use-pending-dev-update'
 
 export const PENDING_DEV_UPDATE_TOAST_ID = 'pending-dev-update'
+// The notice takes a fresh id each time it appears; the waiting toast replaces whichever is up.
+let noticeToastId = PENDING_DEV_UPDATE_TOAST_ID
+export function setPendingDevUpdateToastId(id: string): void {
+  noticeToastId = id
+}
 const CHAT_PANE_PREFIX = 'structured-agent-session-'
 const POLL_MS = 5_000
 const WAIT_LIMIT_MS = 30 * 60_000
@@ -87,7 +92,7 @@ function showWaiting(busy: BusyChat[], timedOut: boolean, unreadable = false): v
             }
           ),
     {
-      id: PENDING_DEV_UPDATE_TOAST_ID,
+      id: noticeToastId,
       duration: Number.POSITIVE_INFINITY,
       description: unreadable
         ? translate(

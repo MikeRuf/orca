@@ -20,6 +20,8 @@ export function createWebAppApi(): Partial<PreloadApi> {
         Promise.reject(new Error('Development updates install only in the Windows desktop app.')),
       onPendingDevUpdateChanged: () => () => undefined,
       onPendingDevUpdateInstallRequested: () => () => undefined,
+      isForkBuild: () => Promise.resolve(false),
+      onDevUpdateCheckAnswered: () => () => undefined,
       getIdentity: () =>
         Promise.resolve({
           name: 'Orca',

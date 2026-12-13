@@ -21018,7 +21018,14 @@
         "unreadableBody": "Not installed, so no chat is cut off. Install now if no chat on this app is working.",
         "stillBusyBody": "Not installed yet. Still working: {{value0}}.",
         "waitingBody": "They were asked to wrap up; Orca installs the update once they are idle. Working: {{value0}}.",
-        "installNow": "Install now"
+        "installNow": "Install now",
+        "forkBuildSettingsNote": "This is a fork build. Check for updates looks for its own development builds first; an official Orca release replaces this fork build and drops its changes.",
+        "officialReleaseLabel": "Official Orca release: installing it replaces this fork build and drops its changes.",
+        "officialWarning": "An official Orca release replaces this fork build and drops its changes.",
+        "checkOfficial": "Check official releases",
+        "checkPendingBody": "Your fork build {{value0}} is waiting to be installed. {{value1}}",
+        "checkCurrentTitle": "This fork build is current",
+        "checkCurrentBody": "Build {{value0}} is running and no newer development build is waiting. {{value1}}"
       },
       "agent-workspace-trust-decision": {
         "trust-repository": "Trust repository",

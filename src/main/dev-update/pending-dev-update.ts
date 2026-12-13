@@ -4,6 +4,7 @@ import path from 'node:path'
 import { BrowserWindow } from 'electron'
 import {
   PENDING_DEV_UPDATE_CHANGED_CHANNEL,
+  pendingDevUpdateOfferKey,
   type PendingDevUpdate
 } from '../../shared/pending-dev-update'
 
@@ -181,7 +182,8 @@ export function startPendingDevUpdateWatch(onChange: () => void): () => void {
   watching = true
   const check = (): void => {
     const pending = readPendingDevUpdate()
-    const key = pending?.commit ?? null
+    // A rebuild of the same commit can finish between two polls; builtAt still tells it apart.
+    const key = pending ? pendingDevUpdateOfferKey(pending) : null
     if (key === lastAnnounced) {
       return
     }
