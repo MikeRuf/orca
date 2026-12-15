@@ -218,7 +218,7 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
   },
   {
     name: 'agent-session-commands',
-    keys: ['agent notify-busy', 'agent close'],
+    keys: ['agent notify-busy'],
     load: async () => (await import('../agents/agent-sessions.js')).AGENT_SESSION_HANDLERS
   },
   {
