@@ -80,6 +80,14 @@ export const AgentSendParams = lazyZodSchema(() =>
   })
 )
 
+export const AgentCloseParams = lazyZodSchema(() =>
+  z.object({
+    id: requiredString('Missing agent ID'),
+    /** The name recorded as having closed the chat. */
+    by: actingAs()
+  })
+)
+
 export const AgentForkParams = lazyZodSchema(() =>
   z.object({
     id: requiredString('Missing agent ID'),

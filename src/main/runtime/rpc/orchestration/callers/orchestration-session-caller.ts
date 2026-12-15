@@ -64,6 +64,7 @@ const SESSION_CALLER_METHODS: ReadonlySet<string> = new Set([
   // Settling another chat's prompt is recorded under the calling chat, and refused on its own.
   'agent.answerPrompt',
   'agent.dismissPrompt',
+  'agent.close',
   'agent.fork',
   'agent.send',
   'automation.create',

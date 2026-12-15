@@ -35,6 +35,7 @@ export function createChatCallerEvidence(
 const SESSION_EVIDENCE_METHODS: ReadonlySet<string> = new Set([
   'agent.answerPrompt',
   'agent.dismissPrompt',
+  'agent.close',
   'agent.fork',
   'agent.send',
   'agent.launch',

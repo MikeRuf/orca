@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatAgentFork } from './agent-send'
+import { agentCloseId, formatAgentFork } from './agent-send'
 
 const fork = {
   orcaSessionId: 'new-id',
@@ -26,5 +26,12 @@ describe('formatAgentFork', () => {
     expect(text).toContain('the finished turn 2 back')
     expect(text).toContain('Prompt sent.')
     expect(text).toContain(', focused')
+  })
+})
+
+describe('agentCloseId', () => {
+  it('takes an Orca session ID as given and a paneKey by its session part', () => {
+    expect(agentCloseId(' claude_72fb399a ')).toBe('claude_72fb399a')
+    expect(agentCloseId('structured-agent-session-1089f1e7-0e28:db711d0f')).toBe('1089f1e7-0e28')
   })
 })

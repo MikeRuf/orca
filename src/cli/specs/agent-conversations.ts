@@ -156,5 +156,21 @@ export const AGENT_CONVERSATION_COMMAND_SPECS: CommandSpec[] = [
     examples: [
       "orca agent fork orca_session_id:3540ecf3-47c3-4876-b825-81bf5d6b3595 --name 'sales stand-in' --prompt 'Stand in for the original while it waits on its question: answer status questions only.' --by executive --json"
     ]
+  },
+  {
+    path: ['agent', 'close'],
+    summary: "Close another chat's tab the way its close button does",
+    usage: 'orca agent close <id> [--by <name>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'id', 'session', 'by'],
+    positionalArgs: ['id'],
+    notes: [
+      'Stops the chat process and removes its tab; the conversation record stays, so it can be reopened from history. A turn in progress is cut off, so check `orca agent list --json` first: close a chat that is `working` only when that is the point.',
+      'An agent cannot close its own chat. The result names who closed it: the calling chat by its name, or --by.',
+      '`--session <id>` is accepted in place of the positional ID, and either takes the Orca session ID or a `worktree ps --json` paneKey.',
+      'Chats only; a terminal agent takes `orca terminal close`. Works across paired hosts with `--environment`.'
+    ],
+    examples: [
+      'orca agent close orca_session_id:3540ecf3-47c3-4876-b825-81bf5d6b3595 --by executive --json'
+    ]
   }
 ]

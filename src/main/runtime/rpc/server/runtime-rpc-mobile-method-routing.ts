@@ -27,6 +27,7 @@ export const EXECUTION_HOST_METHODS = [
   // Agent ids, chat records and transcripts live on the host that runs the agent.
   'agent.answerPrompt',
   'agent.dismissPrompt',
+  'agent.close',
   'agent.fork',
   'agent.list',
   'agent.prompts',

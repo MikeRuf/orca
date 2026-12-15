@@ -12,6 +12,7 @@ import {
   AGENT_FORK_MAX_TURNS_BACK,
   AGENT_FORK_NAME_MAX_LENGTH,
   AGENT_SEND_MESSAGE_MAX_LENGTH,
+  type AgentCloseResult,
   type AgentForkResult,
   type AgentSendResult
 } from '../../shared/agent-conversations/agent-send-contracts'
@@ -19,7 +20,10 @@ import { callAgentMethod } from './agent-method-call'
 
 type Flags = Parameters<typeof getOptionalStringFlag>[0]
 
-/** `orca agent send/fork`: a message into another chat, and a copy of a chat in a new tab. */
+const CHAT_PANE_PREFIX = 'structured-agent-session-'
+
+/** `orca agent send/fork/close`: a message into another chat, a copy of a chat in a new tab, and
+ *  another chat's tab closed. */
 export const AGENT_SEND_HANDLERS: Record<string, CommandHandler> = {
   'agent send': async ({ flags, client, json }) => {
     const message = messageText(flags, 'message', 'message-file')
@@ -65,7 +69,24 @@ export const AGENT_SEND_HANDLERS: Record<string, CommandHandler> = {
       ...actingAs(flags)
     })
     printResult(result, json, formatAgentFork)
+  },
+  'agent close': async ({ flags, client, json }) => {
+    const result = await callAgentMethod<AgentCloseResult>(client, 'agent.close', {
+      id: agentCloseId(chatId(flags, 'session')),
+      ...actingAs(flags)
+    })
+    printResult(
+      result,
+      json,
+      ({ orcaSessionId, closedBy }) => `Closed ${orcaSessionId} as ${closedBy}.`
+    )
   }
+}
+
+/** A full paneKey names the chat too, since that is what `worktree ps` prints. */
+export function agentCloseId(raw: string): string {
+  const id = raw.trim()
+  return id.startsWith(CHAT_PANE_PREFIX) ? id.slice(CHAT_PANE_PREFIX.length).split(':')[0] : id
 }
 
 /** The chat, as the positional ID or the command's named flag (`--session`, `--from`). */

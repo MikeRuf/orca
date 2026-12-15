@@ -61,7 +61,8 @@ const AGENT_CHAT_READ_METHODS: ReadonlySet<string> = new Set([
   'agent.answerPrompt',
   'agent.dismissPrompt',
   'agent.send',
-  'agent.fork'
+  'agent.fork',
+  'agent.close'
 ])
 
 function clientCapabilitiesFor(method: string) {

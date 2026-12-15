@@ -33,6 +33,12 @@ export type AgentForkResult = {
   prompt?: AgentSendDelivery
 }
 
+export type AgentCloseResult = {
+  orcaSessionId: string
+  closedBy: string
+  closed: true
+}
+
 /** The provider sees only the text, so the sender is said in it. */
 export function agentCliMessageText(command: 'send' | 'fork', by: string, text: string): string {
   return `[Sent with \`orca agent ${command}\` by ${by}]\n\n${text}`

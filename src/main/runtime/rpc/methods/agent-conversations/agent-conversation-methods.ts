@@ -1,6 +1,7 @@
 import { defineMethod } from '../../core'
 import {
   AgentAnswerPromptParams,
+  AgentCloseParams,
   AgentDismissPromptParams,
   AgentForkParams,
   AgentListParams,
@@ -31,8 +32,10 @@ import type {
   AgentPromptsResult
 } from '../../../../../shared/agent-conversations/agent-prompt-contracts'
 import { sendAgentMessage } from '../../../agent-conversations/agent-conversation-send'
+import { closeAgentChat } from '../../../agent-conversations/agent-conversation-close'
 import { forkAgentChat } from '../../../agent-conversations/agent-conversation-fork'
 import type {
+  AgentCloseResult,
   AgentForkResult,
   AgentSendResult
 } from '../../../../../shared/agent-conversations/agent-send-contracts'
@@ -44,7 +47,8 @@ const AGENT_LIST_WORKTREE_LIMIT = 10_000
 /** `orca agent list/show/read/prompts`: agents by their Orca session ID, chats and terminals alike;
  *  none of those sends to, starts or wakes an agent. `answer` and `dismiss` settle a chat's open
  *  question dialog for the person it waits on, under the caller's verified name. `send` relays a
- *  message as the person's, which starts a turn; `fork` copies a chat into a new tab. */
+ *  message as the person's, which starts a turn; `fork` copies a chat into a new tab; `close`
+ *  closes another chat's tab. */
 export const AGENT_CONVERSATION_METHODS = [
   defineMethod({
     name: 'agent.list',
@@ -113,5 +117,12 @@ export const AGENT_CONVERSATION_METHODS = [
     params: AgentForkParams,
     handler: async (params, ctx): Promise<AgentForkResult> =>
       forkAgentChat(ctx, await resolveAgentConversation(ctx.runtime, params.id), params)
+  }),
+  defineMethod({
+    name: 'agent.close',
+    permission: 'workspace',
+    params: AgentCloseParams,
+    handler: async (params, ctx): Promise<AgentCloseResult> =>
+      closeAgentChat(ctx, await resolveAgentConversation(ctx.runtime, params.id), params)
   })
 ]

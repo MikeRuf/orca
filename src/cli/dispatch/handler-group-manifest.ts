@@ -241,7 +241,8 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
       'agent answer',
       'agent dismiss',
       'agent send',
-      'agent fork'
+      'agent fork',
+      'agent close'
     ],
     load: async () => (await import('../agents/agent-conversations.js')).AGENT_CONVERSATION_HANDLERS
   },

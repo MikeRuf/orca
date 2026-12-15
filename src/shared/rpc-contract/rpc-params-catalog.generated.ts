@@ -123,6 +123,7 @@ import {
 } from './agent-activity/agent-activity-params'
 import {
   AgentAnswerPromptParams,
+  AgentCloseParams,
   AgentDismissPromptParams,
   AgentForkParams,
   AgentListParams,
@@ -1212,6 +1213,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'accounts.zcodePlanCredentialsStatus': null,
   'accounts.zcodePlanSaveApiKey': UsageCredentialApiKeyParams,
   'agent.answerPrompt': AgentAnswerPromptParams,
+  'agent.close': AgentCloseParams,
   'agent.dismissPrompt': AgentDismissPromptParams,
   'agent.fork': AgentForkParams,
   'agent.launch': AgentLaunch,

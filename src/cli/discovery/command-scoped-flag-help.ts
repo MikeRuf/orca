@@ -66,6 +66,11 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
     focus: '--focus                Switch to the new tab',
     by: '--by <name>            Who forked it and sent the prompt (default: the calling chat)'
   },
+  'agent close': {
+    id: AGENT_ID_FLAG_HELP,
+    session: '--session <id>         The chat, in place of the positional ID',
+    by: '--by <name>            Who closed it (default: the calling chat)'
+  },
   'extension reload': {
     'extension-id':
       '--extension-id <id>   Installed unpacked extension ID; also accepted positionally',
