@@ -204,7 +204,10 @@ export async function answerAgentPrompt(
     orcaSessionId: chat.orcaSessionId,
     promptId: item.itemId,
     answeredBy: who.name,
-    answers: answers.map((answer) => {
+    answers: answers.flatMap((answer) => {
+      if (answer.optionIds.length === 0 && answer.other === undefined) {
+        return []
+      }
       const question = questions.find(({ id }) => id === answer.questionId)
       return {
         question: question?.question ?? '',

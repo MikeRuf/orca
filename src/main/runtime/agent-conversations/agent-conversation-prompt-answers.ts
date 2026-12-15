@@ -78,11 +78,16 @@ export function questionAnswers(
   const missing = questions.flatMap((question, index) =>
     picks.has(index + 1) || question.skippable ? [] : [index + 1]
   )
-  if (missing.length > 0) {
+  if (missing.length > 0 || picks.size === 0) {
     throw new AgentConversationRefusal(
       CODES.invalidAnswer,
-      `Question${missing.length > 1 ? 's' : ''} ${missing.join(', ')} still need${missing.length > 1 ? '' : 's'} an answer; the dialog is answered all at once. Nothing was changed.`
+      missing.length > 0
+        ? `Question${missing.length > 1 ? 's' : ''} ${missing.join(', ')} still need${missing.length > 1 ? '' : 's'} an answer; the dialog is answered all at once. Nothing was changed.`
+        : 'Give at least one answer; to close the dialog unanswered use `orca agent dismiss`. Nothing was changed.'
     )
   }
-  return [...picks.entries()].sort(([a], [b]) => a - b).map(([, answer]) => answer)
+  // The chat takes one entry per question; an optional one left alone goes empty.
+  return questions.map(
+    (question, index) => picks.get(index + 1) ?? { questionId: question.id, optionIds: [] }
+  )
 }

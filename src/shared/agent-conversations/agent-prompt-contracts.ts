@@ -36,12 +36,16 @@ export type AgentPendingPromptView =
       kind: 'question'
       promptId: string
       revision: number
+      /** When the prompt opened, ISO 8601. */
+      since: string
       questions: AgentPromptQuestionView[]
     }
   | {
       kind: 'permission'
       promptId: string
       revision: number
+      /** When the prompt opened, ISO 8601. */
+      since: string
       /** The tool the agent asks to use, as its chat names it. */
       tool: string
       /** What the tool would do: the chat card's description or detail, shortened. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseAnswer } from './agent-conversations'
+import { pairedAnswers, parseAnswer } from './agent-prompts'
 
 describe('parseAnswer', () => {
   it('reads a leading question number', () => {
@@ -18,5 +18,24 @@ describe('parseAnswer', () => {
 
   it('refuses an empty value', () => {
     expect(() => parseAnswer('2=', 'option')).toThrow(/needs a value/)
+  })
+})
+
+describe('pairedAnswers', () => {
+  it('pairs each question number with its option', () => {
+    expect(pairedAnswers(['1', '2'], ['Pull from Stripe', '1'])).toEqual([
+      { question: 1, option: 'Pull from Stripe' },
+      { question: 2, option: '1' }
+    ])
+  })
+
+  it('takes a lone option for the only question', () => {
+    expect(pairedAnswers([], ['Tabs'])).toEqual([{ option: 'Tabs' }])
+    expect(pairedAnswers([], [])).toEqual([])
+  })
+
+  it('refuses unpaired or non-numeric questions', () => {
+    expect(() => pairedAnswers(['1'], ['a', 'b'])).toThrow(/same order/)
+    expect(() => pairedAnswers(['first'], ['a'])).toThrow(/question number/)
   })
 })

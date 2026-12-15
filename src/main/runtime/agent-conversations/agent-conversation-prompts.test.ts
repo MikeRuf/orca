@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { isValidAgentSessionQuestionAnswers } from '../../../shared/agent-session/requests/prompts/agent-session-question-answer'
 import { AGENT_CONVERSATION_REFUSAL_CODES as CODES } from '../../../shared/agent-conversations/agent-conversation-contracts'
 import {
   agentPromptCliResolver,
@@ -57,6 +58,14 @@ describe('questionAnswers', () => {
     question('b', ['New read-only key', 'Reuse the live key'])
   ]
 
+  it('builds answers the chat accepts', () => {
+    const answers = questionAnswers(two, [
+      { question: 2, option: '2' },
+      { question: 1, option: '1' }
+    ])
+    expect(isValidAgentSessionQuestionAnswers(two, answers)).toBe(true)
+  })
+
   it('picks by label, by label without the recommended tag, and by number', () => {
     expect(
       questionAnswers(two, [
@@ -97,8 +106,10 @@ describe('questionAnswers', () => {
   it('leaves an optional question out when it has no answer', () => {
     const optional = [two[0], question('c', ['x'], { skippable: true })]
     expect(questionAnswers(optional, [{ question: 1, option: '2' }])).toEqual([
-      { questionId: 'a', optionIds: ['a-o1'] }
+      { questionId: 'a', optionIds: ['a-o1'] },
+      { questionId: 'c', optionIds: [] }
     ])
+    expect(refusal(() => questionAnswers([optional[1]], []))).toBe(CODES.invalidAnswer)
   })
 
   it('takes several picks only for a multi-select question', () => {

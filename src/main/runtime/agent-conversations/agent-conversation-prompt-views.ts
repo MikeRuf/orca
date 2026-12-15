@@ -12,7 +12,7 @@ import type {
 import { agentSessionPromptQuestions } from '../../../shared/agent-session/requests/prompts/agent-session-question-answer'
 import type { AgentStatusState } from '../../../shared/agent-status/contracts/agent-status-types'
 
-export type PromptItem = Pick<AgentJournalRenderItem, 'itemId' | 'revision' | 'body'>
+export type PromptItem = Pick<AgentJournalRenderItem, 'itemId' | 'revision' | 'body' | 'observedAt'>
 
 /** Whether an agent can take work, from its row state and, for a chat this host runs, the prompts
  *  its last status publish listed. A terminal agent has only its hooks' report: `waiting` is a
@@ -48,7 +48,11 @@ function optionViews(options: readonly AgentJournalPromptOption[]): AgentPromptO
 
 export function promptView(item: PromptItem): AgentPendingPromptView | null {
   const { body } = item
-  const target = { promptId: item.itemId, revision: item.revision }
+  const target = {
+    promptId: item.itemId,
+    revision: item.revision,
+    since: new Date(item.observedAt).toISOString()
+  }
   if (body.kind === 'question') {
     return {
       kind: 'question',

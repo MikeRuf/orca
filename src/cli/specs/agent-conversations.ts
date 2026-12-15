@@ -49,9 +49,10 @@ export const AGENT_CONVERSATION_COMMAND_SPECS: CommandSpec[] = [
   },
   {
     path: ['agent', 'prompts'],
+    aliases: [['agent', 'prompt']],
     summary: 'Show the question dialog or permission prompt a chat is waiting on',
     usage: 'orca agent prompts <id> [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'id'],
+    allowedFlags: [...GLOBAL_FLAGS, 'id', 'session'],
     positionalArgs: ['id'],
     notes: [
       "Lists what the chat has open right now: a question dialog with each question's numbered options, or a permission prompt with the tool and what it asked to do. Reading changes nothing and never wakes the agent.",
@@ -66,11 +67,22 @@ export const AGENT_CONVERSATION_COMMAND_SPECS: CommandSpec[] = [
     summary: "Answer another chat's open question dialog",
     usage:
       'orca agent answer <id> --answer <[question=]option> [--answer ...] [--other <[question=]text>] [--by <name>] [--prompt <promptId>] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'id', 'answer', 'other', 'by', 'prompt'],
+    allowedFlags: [
+      ...GLOBAL_FLAGS,
+      'id',
+      'session',
+      'answer',
+      'other',
+      'question',
+      'option',
+      'by',
+      'prompt'
+    ],
     positionalArgs: ['id'],
-    repeatableFlags: ['answer', 'other'],
+    repeatableFlags: ['answer', 'other', 'question', 'option'],
     notes: [
       "--answer picks one option by its label or its number from `orca agent prompts`. A dialog with several questions needs the question number first: `--answer '1=Tabs' --answer 2=1`. Repeat it for a multi-select question.",
+      '`--question <n> --option <label or number>` is the same pick written as two flags; repeat the pair for each question. `--session <id>` is accepted in place of the positional ID.',
       "--other types an answer of your own where the question allows one: `--other '2=Use the staging key'`.",
       'The whole dialog is answered at once, so give an answer for every question that is not optional. A bad pick changes nothing.',
       "The chat's transcript records who answered. From a chat on this host that is the calling chat, by its name; --by names it differently (such as the person or agent you answer for). An agent cannot answer its own prompt.",
@@ -85,7 +97,7 @@ export const AGENT_CONVERSATION_COMMAND_SPECS: CommandSpec[] = [
     path: ['agent', 'dismiss'],
     summary: "Close another chat's open question dialog without answering",
     usage: 'orca agent dismiss <id> [--by <name>] [--prompt <promptId>] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'id', 'by', 'prompt'],
+    allowedFlags: [...GLOBAL_FLAGS, 'id', 'session', 'by', 'prompt'],
     positionalArgs: ['id'],
     notes: [
       'Same as the Dismiss button on the dialog: the agent is told nobody answered and ends its turn, so it can take the work waiting behind the prompt.',
