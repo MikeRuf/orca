@@ -25,7 +25,10 @@ export const EXECUTION_HOST_METHODS = [
   'agent.launch',
   'agent.launchReplay',
   // Agent ids, chat records and transcripts live on the host that runs the agent.
+  'agent.answerPrompt',
+  'agent.dismissPrompt',
   'agent.list',
+  'agent.prompts',
   'agent.read',
   'agent.show',
   // Read state lives with the host whose worktree.ps reports it.

@@ -8,6 +8,10 @@ const BOT_ITEM_TITLE_HELP = "--title <text>         The item's title"
 
 const AGENT_ID_FLAG_HELP =
   "--id <id>              The agent's orca_session_id: ID; also accepted positionally"
+const AGENT_PROMPT_BY_FLAG_HELP =
+  '--by <name>            Who decided, as the chat records it (default: the calling chat)'
+const AGENT_PROMPT_ID_FLAG_HELP =
+  '--prompt <promptId>    Which prompt, when the chat has several open'
 
 const SKILLS_FORCE_FLAG_HELP =
   '--force                Replace skipped copies where possible, moving each to ~/.agents/.orca-skill-backups first.'
@@ -32,6 +36,19 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
   'agent read': {
     id: AGENT_ID_FLAG_HELP,
     limit: '--limit <n>            Newest entries to return (default 20, at most 100)'
+  },
+  'agent prompts': { id: AGENT_ID_FLAG_HELP },
+  'agent answer': {
+    id: AGENT_ID_FLAG_HELP,
+    answer: '--answer <[n=]option>  Pick an option by label or number; n is the question number',
+    other: '--other <[n=]text>     Type an answer of your own for question n, where it allows one',
+    by: AGENT_PROMPT_BY_FLAG_HELP,
+    prompt: AGENT_PROMPT_ID_FLAG_HELP
+  },
+  'agent dismiss': {
+    id: AGENT_ID_FLAG_HELP,
+    by: AGENT_PROMPT_BY_FLAG_HELP,
+    prompt: AGENT_PROMPT_ID_FLAG_HELP
   },
   'extension reload': {
     'extension-id':

@@ -54,8 +54,18 @@ const AGENT_READ_CLIENT_CAPABILITIES = [
   PI_STRUCTURED_DIALOGS_RUNTIME_CAPABILITY
 ] as const
 
+// Reading and settling a chat's open prompt reads the same projected chat.
+const AGENT_CHAT_READ_METHODS: ReadonlySet<string> = new Set([
+  'agent.read',
+  'agent.prompts',
+  'agent.answerPrompt',
+  'agent.dismissPrompt'
+])
+
 function clientCapabilitiesFor(method: string) {
-  return method === 'agent.read' ? AGENT_READ_CLIENT_CAPABILITIES : CLI_CLIENT_CAPABILITIES
+  return AGENT_CHAT_READ_METHODS.has(method)
+    ? AGENT_READ_CLIENT_CAPABILITIES
+    : CLI_CLIENT_CAPABILITIES
 }
 
 export async function sendWebSocketRequest<TResult>(

@@ -21783,6 +21783,8 @@
         "resolved": "Résolu",
         "resolver": "Répondu sur {{device}}",
         "cancelledBy": "Annulé sur {{device}}",
+        "resolverNamed": "Répondu par {{name}}",
+        "cancelledByNamed": "Ignoré par {{name}}",
         "thisComputer": "cet ordinateur",
         "computer": "l’ordinateur",
         "otherDevice": "un autre appareil"

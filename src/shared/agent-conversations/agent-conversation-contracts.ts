@@ -1,5 +1,6 @@
 import type { AgentStatusState } from '../agent-status/contracts/agent-status-types'
 import type { RuntimeListingHostScope } from '../execution-host/runtime-listing-host-scope'
+import type { AgentPromptState } from './agent-prompt-contracts'
 
 export type AgentConversationKind = 'chat' | 'terminal'
 
@@ -20,6 +21,9 @@ export type AgentConversationRow = {
   title: string | null
   lastAssistantMessage: string | null
   updatedAt: number
+  /** Whether the agent can take work now, or which kind of dialog holds it. Absent from hosts
+   *  that predate it. */
+  promptState?: AgentPromptState
 }
 
 export type AgentListResult = {
@@ -74,5 +78,10 @@ export const AGENT_CONVERSATION_REFUSAL_CODES = {
   terminalHandle: 'agent_terminal_handle',
   invalidId: 'agent_invalid_id',
   unavailable: 'agent_unavailable',
-  noTranscript: 'agent_no_transcript'
+  noTranscript: 'agent_no_transcript',
+  noPrompt: 'agent_no_prompt',
+  promptChanged: 'agent_prompt_changed',
+  invalidAnswer: 'agent_invalid_answer',
+  permissionPrompt: 'agent_permission_prompt',
+  ownPrompt: 'agent_own_prompt'
 } as const

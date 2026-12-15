@@ -20956,6 +20956,8 @@
         "resolved": "解決済み",
         "resolver": "{{device}} で回答しました",
         "cancelledBy": "{{device}} でキャンセルされました",
+        "resolverNamed": "{{name}} が回答しました",
+        "cancelledByNamed": "{{name}} が閉じました",
         "thisComputer": "このコンピュータ",
         "computer": "コンピュータ",
         "otherDevice": "別のデバイス"

@@ -3000,9 +3000,11 @@
       "receipt": {
         "cancelled": "Cancelled",
         "cancelledBy": "Cancelled on {{device}}",
+        "cancelledByNamed": "Dismissed by {{name}}",
         "emptyAnswer": "Empty answer",
         "resolved": "Resolved",
         "resolver": "Answered on {{device}}",
+        "resolverNamed": "Answered by {{name}}",
         "unavailable": "Selected answer unavailable"
       },
       "sessionOptionErrors": {

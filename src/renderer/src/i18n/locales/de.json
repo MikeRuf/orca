@@ -21556,6 +21556,8 @@
         "resolved": "Erledigt",
         "resolver": "Auf {{device}} beantwortet",
         "cancelledBy": "Auf {{device}} abgebrochen",
+        "resolverNamed": "Von {{name}} beantwortet",
+        "cancelledByNamed": "Von {{name}} verworfen",
         "thisComputer": "diesem Computer",
         "computer": "dem Computer",
         "otherDevice": "einem anderen Gerät"

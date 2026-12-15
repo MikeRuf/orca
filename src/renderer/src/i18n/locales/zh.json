@@ -20876,6 +20876,8 @@
         "resolved": "已解决",
         "resolver": "已在 {{device}} 上回答",
         "cancelledBy": "已在 {{device}} 上取消",
+        "resolverNamed": "由 {{name}} 回答",
+        "cancelledByNamed": "由 {{name}} 关闭",
         "thisComputer": "此电脑",
         "computer": "电脑",
         "otherDevice": "其他设备"

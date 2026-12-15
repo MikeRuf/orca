@@ -21513,6 +21513,8 @@
         "resolved": "Resuelto",
         "resolver": "Respondido en {{device}}",
         "cancelledBy": "Cancelado en {{device}}",
+        "resolverNamed": "Respondido por {{name}}",
+        "cancelledByNamed": "Descartado por {{name}}",
         "thisComputer": "este ordenador",
         "computer": "el ordenador",
         "otherDevice": "otro dispositivo"

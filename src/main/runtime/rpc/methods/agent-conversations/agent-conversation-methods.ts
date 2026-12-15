@@ -1,6 +1,9 @@
 import { defineMethod } from '../../core'
 import {
+  AgentAnswerPromptParams,
+  AgentDismissPromptParams,
   AgentListParams,
+  AgentPromptsParams,
   AgentReadParams,
   AgentShowParams
 } from '../../../../../shared/rpc-contract/agent-conversation-params'
@@ -15,12 +18,24 @@ import {
 } from '../../../agent-conversations/agent-conversation-list'
 import { resolveAgentConversation } from '../../../agent-conversations/agent-conversation-address'
 import { readAgentConversation } from '../../../agent-conversations/agent-conversation-read'
+import {
+  answerAgentPrompt,
+  dismissAgentPrompt,
+  readAgentPrompts
+} from '../../../agent-conversations/agent-conversation-prompts'
+import type {
+  AgentAnswerPromptResult,
+  AgentDismissPromptResult,
+  AgentPromptsResult
+} from '../../../../../shared/agent-conversations/agent-prompt-contracts'
+import { getStructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 
 // Listing reads every workspace's open agents, so no workspace page may hide one.
 const AGENT_LIST_WORKTREE_LIMIT = 10_000
 
-/** `orca agent list/show/read`: agents by their Orca session ID, chats and terminals alike.
- *  Read-only: none of these sends to, starts or wakes an agent. */
+/** `orca agent list/show/read/prompts`: agents by their Orca session ID, chats and terminals alike;
+ *  none of those sends to, starts or wakes an agent. `answer` and `dismiss` settle a chat's open
+ *  question dialog for the person it waits on, under the caller's verified name. */
 export const AGENT_CONVERSATION_METHODS = [
   defineMethod({
     name: 'agent.list',
@@ -29,7 +44,10 @@ export const AGENT_CONVERSATION_METHODS = [
     handler: async (params, { runtime }): Promise<AgentListResult> =>
       projectAgentConversationList(
         await runtime.getWorktreePs(AGENT_LIST_WORKTREE_LIMIT, true, false, params.worktreeId),
-        params
+        params,
+        // The last status publish, never a journal read per row.
+        (sessionId) =>
+          getStructuredAgentSessionHost()?.publishedWork(sessionId)?.actionablePrompts()
       )
   }),
   defineMethod({
@@ -51,5 +69,26 @@ export const AGENT_CONVERSATION_METHODS = [
     params: AgentReadParams,
     handler: async (params, ctx): Promise<AgentReadResult> =>
       readAgentConversation(ctx, await resolveAgentConversation(ctx.runtime, params.id), params)
+  }),
+  defineMethod({
+    name: 'agent.prompts',
+    permission: 'workspace',
+    params: AgentPromptsParams,
+    handler: async (params, ctx): Promise<AgentPromptsResult> =>
+      readAgentPrompts(ctx, await resolveAgentConversation(ctx.runtime, params.id))
+  }),
+  defineMethod({
+    name: 'agent.answerPrompt',
+    permission: 'workspace',
+    params: AgentAnswerPromptParams,
+    handler: async (params, ctx): Promise<AgentAnswerPromptResult> =>
+      answerAgentPrompt(ctx, await resolveAgentConversation(ctx.runtime, params.id), params)
+  }),
+  defineMethod({
+    name: 'agent.dismissPrompt',
+    permission: 'workspace',
+    params: AgentDismissPromptParams,
+    handler: async (params, ctx): Promise<AgentDismissPromptResult> =>
+      dismissAgentPrompt(ctx, await resolveAgentConversation(ctx.runtime, params.id), params)
   })
 ]

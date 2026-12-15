@@ -61,6 +61,9 @@ const NEEDS_RUNNING_AGENT: ReadonlySet<string> = new Set([
 
 /** Non-orchestration methods whose authority depends on the calling session, so it is verified for them too. */
 const SESSION_CALLER_METHODS: ReadonlySet<string> = new Set([
+  // Settling another chat's prompt is recorded under the calling chat, and refused on its own.
+  'agent.answerPrompt',
+  'agent.dismissPrompt',
   'automation.create',
   'automation.update',
   ...BOT_ITEM_WRITE_METHOD_NAMES,

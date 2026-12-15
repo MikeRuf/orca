@@ -20,11 +20,16 @@ import { runtimeWorktreeAgentRowNames } from '../workspaces/process-listing/runt
 import type { RuntimeOrchestrationSenderNames } from '../orchestration/mailbox/senders/runtime-orchestration-sender-names'
 import { parsePaneKey } from '../../../shared/workspace-layout/stable-pane-id'
 import { chatPaneKey } from '../../../shared/agent-session/view/structured-agent-session-projection'
+import { agentPromptState } from './agent-conversation-prompt-views'
+
+/** The prompts a chat this host runs has open, by its session id; undefined for one it doesn't run. */
+export type AgentOpenPromptReader = (sessionId: string) => Parameters<typeof agentPromptState>[1]
 
 /** `worktree.ps` agent rows as one flat list of chats and terminal agents, oldest state first. */
 export function projectAgentConversationList(
   ps: RuntimeWorktreePsResult,
-  filter: { worktreeId?: string; state?: AgentStatusState } = {}
+  filter: { worktreeId?: string; state?: AgentStatusState } = {},
+  openPrompts: AgentOpenPromptReader = () => undefined
 ): AgentListResult {
   const agents: AgentConversationRow[] = []
   for (const worktree of ps.worktrees) {
@@ -35,12 +40,17 @@ export function projectAgentConversationList(
       if (filter.state && row.state !== filter.state) {
         continue
       }
+      // A chat's pane key leads with its tab id.
+      const chatSessionId = structuredAgentSessionIdFromTabId(row.paneKey)
       agents.push({
         orcaSessionId: row.orcaSessionId ?? null,
-        // A chat's pane key leads with its tab id.
-        kind: structuredAgentSessionIdFromTabId(row.paneKey) === null ? 'terminal' : 'chat',
+        kind: chatSessionId === null ? 'terminal' : 'chat',
         agent: row.agentType,
         state: row.state,
+        promptState: agentPromptState(
+          row.state,
+          chatSessionId === null ? undefined : openPrompts(chatSessionId)
+        ),
         worktreeId: worktree.worktreeId,
         workspace: worktree.displayName,
         ...(worktree.repo && worktree.workspaceKind !== 'folder-workspace'

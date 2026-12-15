@@ -21166,6 +21166,8 @@
         "resolved": "해결됨",
         "resolver": "{{device}}에서 답변됨",
         "cancelledBy": "{{device}}에서 취소됨",
+        "resolverNamed": "{{name}}이(가) 답변함",
+        "cancelledByNamed": "{{name}}이(가) 닫음",
         "thisComputer": "이 컴퓨터",
         "computer": "컴퓨터",
         "otherDevice": "다른 기기"

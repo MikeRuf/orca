@@ -18,7 +18,10 @@ export const NATIVE_CHAT_RECEIPT_COPY = {
   resolved: 'Resolved',
   cancelled: 'Cancelled',
   resolver: 'Answered on {{device}}',
-  cancelledBy: 'Cancelled on {{device}}'
+  cancelledBy: 'Cancelled on {{device}}',
+  // An answer or dismissal another agent made with `orca agent answer/dismiss`.
+  resolverNamed: 'Answered by {{name}}',
+  cancelledByNamed: 'Dismissed by {{name}}'
 } as const
 
 export function isNativeChatLocalResolver(resolvedBy: string): boolean {

@@ -21556,6 +21556,8 @@
         "resolved": "Çözüldü",
         "resolver": "{{device}} üzerinde yanıtlandı",
         "cancelledBy": "{{device}} üzerinde iptal edildi",
+        "resolverNamed": "{{name}} yanıtladı",
+        "cancelledByNamed": "{{name}} kapattı",
         "thisComputer": "bu bilgisayar",
         "computer": "bilgisayar",
         "otherDevice": "başka bir cihaz"

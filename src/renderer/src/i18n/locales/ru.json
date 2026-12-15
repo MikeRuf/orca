@@ -22184,6 +22184,8 @@
         "resolved": "Отвечено",
         "resolver": "Ответ дан на {{device}}",
         "cancelledBy": "Отменено на {{device}}",
+        "resolverNamed": "Ответил(а): {{name}}",
+        "cancelledByNamed": "Закрыл(а): {{name}}",
         "thisComputer": "этом компьютере",
         "computer": "компьютере",
         "otherDevice": "другом устройстве"

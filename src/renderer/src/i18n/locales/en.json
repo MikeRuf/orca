@@ -21603,6 +21603,8 @@
         "resolved": "Resolved",
         "resolver": "Answered on {{device}}",
         "cancelledBy": "Cancelled on {{device}}",
+        "resolverNamed": "Answered by {{name}}",
+        "cancelledByNamed": "Dismissed by {{name}}",
         "thisComputer": "this computer",
         "computer": "the computer",
         "otherDevice": "another device"
