@@ -50,6 +50,22 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
     by: AGENT_PROMPT_BY_FLAG_HELP,
     prompt: AGENT_PROMPT_ID_FLAG_HELP
   },
+  'agent send': {
+    id: AGENT_ID_FLAG_HELP,
+    message: '--message <text>       The message to send',
+    'message-file': '--message-file <path>  Read the message from a file',
+    by: '--by <name>            Who the message is from (default: the calling chat)'
+  },
+  'agent fork': {
+    id: AGENT_ID_FLAG_HELP,
+    name: '--name <tab name>      Name of the new chat (default: the original name with "(fork)")',
+    prompt:
+      "--prompt <text>        The new chat's first message; without it the fork waits at rest",
+    'prompt-file': '--prompt-file <path>   Read the first message from a file',
+    'turns-back': '--turns-back <n>       End the copy n finished turns before the newest',
+    focus: '--focus                Switch to the new tab',
+    by: '--by <name>            Who forked it and sent the prompt (default: the calling chat)'
+  },
   'extension reload': {
     'extension-id':
       '--extension-id <id>   Installed unpacked extension ID; also accepted positionally',

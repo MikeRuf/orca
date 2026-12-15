@@ -3,6 +3,11 @@ import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { AGENT_STATUS_STATES } from '../agent-status/contracts/agent-status-types'
 import { AGENT_READ_MAX_LIMIT } from '../agent-conversations/agent-conversation-contracts'
 import { AGENT_PROMPT_BY_MAX_LENGTH } from '../agent-conversations/agent-prompt-contracts'
+import {
+  AGENT_FORK_MAX_TURNS_BACK,
+  AGENT_FORK_NAME_MAX_LENGTH,
+  AGENT_SEND_MESSAGE_MAX_LENGTH
+} from '../agent-conversations/agent-send-contracts'
 import { AGENT_SESSION_QUESTION_ANSWER_MAX_BYTES } from '../agent-session/requests/prompts/agent-session-question-answer'
 import { requiredString } from './rpc-param-primitives'
 
@@ -62,3 +67,28 @@ export const AgentAnswerPromptParams = lazyZodSchema(() =>
 )
 
 export const AgentDismissPromptParams = lazyZodSchema(() => z.object(promptTarget()))
+
+const actingAs = () => z.string().trim().min(1).max(AGENT_PROMPT_BY_MAX_LENGTH).optional()
+const messageText = () => z.string().trim().min(1).max(AGENT_SEND_MESSAGE_MAX_LENGTH)
+
+export const AgentSendParams = lazyZodSchema(() =>
+  z.object({
+    id: requiredString('Missing agent ID'),
+    message: messageText(),
+    /** The name the message says it comes from. */
+    by: actingAs()
+  })
+)
+
+export const AgentForkParams = lazyZodSchema(() =>
+  z.object({
+    id: requiredString('Missing agent ID'),
+    name: z.string().trim().min(1).max(AGENT_FORK_NAME_MAX_LENGTH).optional(),
+    /** The new chat's first message; absent, it waits at rest. */
+    prompt: messageText().optional(),
+    /** Finished turns to leave out, counted back from the newest. */
+    turnsBack: z.number().int().min(0).max(AGENT_FORK_MAX_TURNS_BACK).optional(),
+    focus: z.boolean().optional(),
+    by: actingAs()
+  })
+)

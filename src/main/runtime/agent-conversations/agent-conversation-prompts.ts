@@ -1,73 +1,32 @@
 import { AGENT_CONVERSATION_REFUSAL_CODES as CODES } from '../../../shared/agent-conversations/agent-conversation-contracts'
-import {
-  agentPromptCliResolver,
-  type AgentAnswerPromptResult,
-  type AgentDismissPromptResult,
-  type AgentPromptAnswerInput,
-  type AgentPromptsResult
+import type {
+  AgentAnswerPromptResult,
+  AgentDismissPromptResult,
+  AgentPromptAnswerInput,
+  AgentPromptsResult
 } from '../../../shared/agent-conversations/agent-prompt-contracts'
 import { agentSessionPromptQuestions } from '../../../shared/agent-session/requests/prompts/agent-session-question-answer'
-import { structuredAgentSessionPayloadFingerprint } from '../../../shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
-import type { StructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import type { RpcContext } from '../rpc/core'
 import { assertBotGroupSessionAccess } from '../../bots/bot-group-session-access'
-import {
-  requireInstalledStructuredHost,
-  requireStructuredAgentAudience
-} from '../rpc/methods/structured-sessions/creation/structured-agent-session-gate'
-import { sessionCallerOf } from '../orchestration/addressing/orchestration-caller-identity'
-import { resolveLineageRunningSession } from '../orchestration/addressing/session-lineage/structured-session-lineage'
-import { mintAgentSessionOperationId } from '../orchestration/mailbox/structured-pointer/structured-pointer-operation-id'
-import { canonicalOrcaSessionId } from '../orchestration/addressing/session-lineage/canonical-orca-session-id'
 import type { ResolvedAgentConversation } from './agent-conversation-address'
 import { questionAnswers } from './agent-conversation-prompt-answers'
 import { agentPromptState, promptView, type PromptItem } from './agent-conversation-prompt-views'
 import { AgentConversationRefusal } from './agent-conversation-refusal'
+import {
+  agentChatEnvelope,
+  agentCliCaller,
+  openAgentChat,
+  type OpenAgentChat
+} from './agent-conversation-chat-access'
 
-type OpenChat = {
-  orcaSessionId: string
-  sessionId: string
-  host: StructuredAgentSessionHost
-  prompts: PromptItem[]
-  working: boolean
-}
-
-/** The chat's running session and the prompts open in it now, read from its journal. */
-async function openChat(ctx: RpcContext, resolved: ResolvedAgentConversation): Promise<OpenChat> {
-  const { orcaSessionId } = resolved
-  if (resolved.kind !== 'chat') {
-    throw new AgentConversationRefusal(
-      CODES.unavailable,
-      `Agent ${orcaSessionId} runs in a terminal, whose dialogs Orca can't read or answer. Use \`orca terminal read\` and \`orca terminal send\` on its terminal.`
-    )
-  }
-  const { record, store } = resolved
-  requireStructuredAgentAudience(ctx, record.provider)
-  const running = resolveLineageRunningSession(store, record.sessionId)
-  if (running.kind !== 'here') {
-    throw new AgentConversationRefusal(
-      CODES.unavailable,
-      running.kind === 'other-host'
-        ? `Agent ${orcaSessionId} runs on another host. Run this there, or add \`--environment <host>\`.`
-        : `Orca can't verify agent ${orcaSessionId}'s current conversation after /clear. Open the agent in Orca and try again.`
-    )
-  }
-  const host = await requireInstalledStructuredHost(ctx, running.sessionId)
-  const work = await host.currentWork(running.sessionId)
-  return {
-    orcaSessionId,
-    sessionId: running.sessionId,
-    host,
-    prompts: work?.actionablePrompts() ?? [],
-    working: work?.working() ?? false
-  }
-}
+const PROMPT_TERMINAL_HINT =
+  "runs in a terminal, whose dialogs Orca can't read or answer. Use `orca terminal read` and `orca terminal send` on its terminal."
 
 export async function readAgentPrompts(
   ctx: RpcContext,
   resolved: ResolvedAgentConversation
 ): Promise<AgentPromptsResult> {
-  const chat = await openChat(ctx, resolved)
+  const chat = await openAgentChat(ctx, resolved, PROMPT_TERMINAL_HINT)
   return {
     orcaSessionId: chat.orcaSessionId,
     promptState: agentPromptState(chat.working ? 'working' : 'done', chat.prompts),
@@ -75,7 +34,7 @@ export async function readAgentPrompts(
   }
 }
 
-function pickPrompt(chat: OpenChat, promptId: string | undefined): PromptItem {
+function pickPrompt(chat: OpenAgentChat, promptId: string | undefined): PromptItem {
   const { prompts, orcaSessionId } = chat
   if (prompts.length === 0) {
     throw new AgentConversationRefusal(
@@ -102,60 +61,10 @@ function pickPrompt(chat: OpenChat, promptId: string | undefined): PromptItem {
   return item
 }
 
-/** Who the host can vouch for, and the name the chat shows: the caller's own, else its chat's
- *  name, its paired device's, or the CLI. */
-function resolver(
-  ctx: RpcContext,
-  target: OpenChat,
-  store: Extract<ResolvedAgentConversation, { kind: 'chat' }>['store'],
-  by: string | undefined
-): { callerKey: string; name: string } {
-  const session = sessionCallerOf(ctx.orchestrationCaller)?.sessionId
-  if (session && canonicalOrcaSessionId(session, store) === target.orcaSessionId) {
-    throw new AgentConversationRefusal(
-      CODES.ownPrompt,
-      'An agent cannot answer or dismiss its own prompt: it is asking someone else. Nothing was changed.'
-    )
-  }
-  if (session) {
-    const name = by ?? store.getRecord(session)?.conversationName?.trim()
-    return {
-      callerKey: agentPromptCliResolver(session, name || 'another agent'),
-      name: name || 'another agent'
-    }
-  }
-  if (ctx.caller?.kind === 'paired-device') {
-    const name = by ?? ctx.runtime.readPairedDeviceName(ctx.caller.deviceId)?.trim()
-    return {
-      callerKey: agentPromptCliResolver(`paired:${ctx.caller.deviceId}`, name || 'a paired Orca'),
-      name: name || 'a paired Orca'
-    }
-  }
-  const name = by ?? 'the Orca CLI'
-  return { callerKey: agentPromptCliResolver('host', name), name }
-}
+const OWN_PROMPT =
+  'An agent cannot answer or dismiss its own prompt: it is asking someone else. Nothing was changed.'
 
-function envelopeFor(chat: OpenChat, method: string, fields: Record<string, unknown>) {
-  const fence = chat.host.deps.store.getConversation(chat.sessionId)?.currentFence
-  if (fence === undefined) {
-    throw new AgentConversationRefusal(
-      CODES.unavailable,
-      `Agent ${chat.orcaSessionId} is opening or closing right now. Try again in a moment.`
-    )
-  }
-  return {
-    sessionId: chat.sessionId,
-    clientOperationId: mintAgentSessionOperationId(Date.now()),
-    expectedRuntimeFence: fence,
-    payloadFingerprint: structuredAgentSessionPayloadFingerprint({
-      method,
-      sessionId: chat.sessionId,
-      fields
-    })
-  }
-}
-
-function refusedByChat(chat: OpenChat, refusal: { code: string; message: string }): never {
+function refusedByChat(chat: OpenAgentChat, refusal: { code: string; message: string }): never {
   const settled =
     refusal.code === 'agent_session_item_revision_stale' ||
     refusal.code === 'agent_session_already_resolved'
@@ -172,7 +81,7 @@ export async function answerAgentPrompt(
   resolved: ResolvedAgentConversation,
   request: { promptId?: string; by?: string; answers: readonly AgentPromptAnswerInput[] }
 ): Promise<AgentAnswerPromptResult> {
-  const chat = await openChat(ctx, resolved)
+  const chat = await openAgentChat(ctx, resolved, PROMPT_TERMINAL_HINT)
   assertBotGroupSessionAccess(ctx.runtime, chat.sessionId)
   const item = pickPrompt(chat, request.promptId)
   if (item.body.kind !== 'question' || resolved.kind !== 'chat') {
@@ -183,12 +92,15 @@ export async function answerAgentPrompt(
   }
   const questions = agentSessionPromptQuestions(item.body)
   const answers = questionAnswers(questions, request.answers)
-  const who = resolver(ctx, chat, resolved.store, request.by)
+  const who = agentCliCaller(ctx, chat, resolved.store, request.by, {
+    code: CODES.ownPrompt,
+    message: OWN_PROMPT
+  })
   const fields = { itemId: item.itemId, expectedRevision: item.revision, answers }
   const result = await chat.host.respondToPrompt(
     { callerKey: who.callerKey },
     {
-      envelope: envelopeFor(chat, 'agentSession.respondTo:question', fields),
+      envelope: agentChatEnvelope(chat, 'agentSession.respondTo:question', fields),
       kind: 'question',
       ...fields
     }
@@ -228,7 +140,7 @@ export async function dismissAgentPrompt(
   resolved: ResolvedAgentConversation,
   request: { promptId?: string; by?: string }
 ): Promise<AgentDismissPromptResult> {
-  const chat = await openChat(ctx, resolved)
+  const chat = await openAgentChat(ctx, resolved, PROMPT_TERMINAL_HINT)
   assertBotGroupSessionAccess(ctx.runtime, chat.sessionId)
   const item = pickPrompt(chat, request.promptId)
   if (item.body.kind !== 'question' || resolved.kind !== 'chat') {
@@ -237,11 +149,14 @@ export async function dismissAgentPrompt(
       `Agent ${chat.orcaSessionId} is waiting on a permission prompt, which the CLI lists but does not dismiss. A person answers it in the agent's chat. Nothing was changed.`
     )
   }
-  const who = resolver(ctx, chat, resolved.store, request.by)
+  const who = agentCliCaller(ctx, chat, resolved.store, request.by, {
+    code: CODES.ownPrompt,
+    message: OWN_PROMPT
+  })
   const prompt = { itemId: item.itemId, expectedRevision: item.revision }
   const result = await chat.host.cancel(
     { callerKey: who.callerKey },
-    { envelope: envelopeFor(chat, 'agentSession.cancel', { prompt }), prompt }
+    { envelope: agentChatEnvelope(chat, 'agentSession.cancel', { prompt }), prompt }
   )
   if (!result.ok) {
     refusedByChat(chat, result.refusal)

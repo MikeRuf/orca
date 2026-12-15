@@ -2,9 +2,11 @@ import { defineMethod } from '../../core'
 import {
   AgentAnswerPromptParams,
   AgentDismissPromptParams,
+  AgentForkParams,
   AgentListParams,
   AgentPromptsParams,
   AgentReadParams,
+  AgentSendParams,
   AgentShowParams
 } from '../../../../../shared/rpc-contract/agent-conversation-params'
 import type {
@@ -28,6 +30,12 @@ import type {
   AgentDismissPromptResult,
   AgentPromptsResult
 } from '../../../../../shared/agent-conversations/agent-prompt-contracts'
+import { sendAgentMessage } from '../../../agent-conversations/agent-conversation-send'
+import { forkAgentChat } from '../../../agent-conversations/agent-conversation-fork'
+import type {
+  AgentForkResult,
+  AgentSendResult
+} from '../../../../../shared/agent-conversations/agent-send-contracts'
 import { getStructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 
 // Listing reads every workspace's open agents, so no workspace page may hide one.
@@ -35,7 +43,8 @@ const AGENT_LIST_WORKTREE_LIMIT = 10_000
 
 /** `orca agent list/show/read/prompts`: agents by their Orca session ID, chats and terminals alike;
  *  none of those sends to, starts or wakes an agent. `answer` and `dismiss` settle a chat's open
- *  question dialog for the person it waits on, under the caller's verified name. */
+ *  question dialog for the person it waits on, under the caller's verified name. `send` relays a
+ *  message as the person's, which starts a turn; `fork` copies a chat into a new tab. */
 export const AGENT_CONVERSATION_METHODS = [
   defineMethod({
     name: 'agent.list',
@@ -90,5 +99,19 @@ export const AGENT_CONVERSATION_METHODS = [
     params: AgentDismissPromptParams,
     handler: async (params, ctx): Promise<AgentDismissPromptResult> =>
       dismissAgentPrompt(ctx, await resolveAgentConversation(ctx.runtime, params.id), params)
+  }),
+  defineMethod({
+    name: 'agent.send',
+    permission: 'workspace',
+    params: AgentSendParams,
+    handler: async (params, ctx): Promise<AgentSendResult> =>
+      sendAgentMessage(ctx, await resolveAgentConversation(ctx.runtime, params.id), params)
+  }),
+  defineMethod({
+    name: 'agent.fork',
+    permission: 'workspace',
+    params: AgentForkParams,
+    handler: async (params, ctx): Promise<AgentForkResult> =>
+      forkAgentChat(ctx, await resolveAgentConversation(ctx.runtime, params.id), params)
   })
 ]

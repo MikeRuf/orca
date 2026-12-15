@@ -22,6 +22,7 @@ import {
   type AgentShowResult
 } from '../../shared/agent-conversations/agent-conversation-contracts'
 import { AGENT_PROMPT_HANDLERS } from './agent-prompts'
+import { AGENT_SEND_HANDLERS } from './agent-send'
 import { callAgentMethod } from './agent-method-call'
 import { AGENT_STATUS_STATES } from '../../shared/agent-status/contracts/agent-status-types'
 import type { RuntimeWorktreeRecord } from '../../shared/worktree/catalog/runtime-worktree-contracts'
@@ -73,7 +74,8 @@ export const AGENT_CONVERSATION_HANDLERS: Record<string, CommandHandler> = {
     })
     printResult(result, json, formatAgentRead)
   },
-  ...AGENT_PROMPT_HANDLERS
+  ...AGENT_PROMPT_HANDLERS,
+  ...AGENT_SEND_HANDLERS
 }
 
 function address(row: { orcaSessionId: string | null }): string {

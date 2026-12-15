@@ -106,5 +106,55 @@ export const AGENT_CONVERSATION_COMMAND_SPECS: CommandSpec[] = [
     examples: [
       'orca agent dismiss orca_session_id:3540ecf3-47c3-4876-b825-81bf5d6b3595 --by executive'
     ]
+  },
+  {
+    path: ['agent', 'send'],
+    aliases: [['agent', 'continue']],
+    summary: 'Send a message into another chat, which starts a turn in it',
+    usage: 'orca agent send <id> (--message <text> | --message-file <path>) [--by <name>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'id', 'session', 'message', 'message-file', 'by'],
+    positionalArgs: ['id'],
+    notes: [
+      "The message arrives as the person's own relayed words, so it starts a turn even in a chat that is idle or whose last turn failed. Mail from `orchestration send` waits behind a failed turn; this is how to wake that chat, and its held mail is delivered with the turn.",
+      'A chat that is working, or held by an open prompt, queues the message until that turn ends. The result says `sent` or `queued`.',
+      'The text the agent reads starts with a line naming the command and the sender: the calling chat by its name, or --by. An agent cannot send to its own chat.',
+      'Use it when the person or your coordinator asked you to speak for them. For agent-to-agent mail, use `orca orchestration send`.',
+      'Chats only; a terminal agent takes `orca terminal send`. Works across paired hosts with `--environment`.'
+    ],
+    examples: [
+      "orca agent send orca_session_id:3540ecf3-47c3-4876-b825-81bf5d6b3595 --message 'Orca restarted and closed your dialog. Your answers are in the mail that follows.' --by executive"
+    ]
+  },
+  {
+    path: ['agent', 'fork'],
+    summary: "Fork a chat's conversation into a new chat in a tab beside it",
+    usage:
+      'orca agent fork <id> [--name <tab name>] [--prompt <text> | --prompt-file <path>] [--turns-back <n>] [--focus] [--by <name>] [--json]',
+    allowedFlags: [
+      ...GLOBAL_FLAGS,
+      'id',
+      'from',
+      'name',
+      'prompt',
+      'prompt-file',
+      'turns-back',
+      'focus',
+      'before-open-prompt',
+      'surface',
+      'by'
+    ],
+    positionalArgs: ['id'],
+    booleanFlags: ['focus', 'before-open-prompt'],
+    notes: [
+      "The new chat holds a copy of the original's conversation through its newest finished turn. A turn that is still running is left out, and that is the turn holding an open question or permission prompt: the fork starts from just before the question, free to work while the original waits. The original is not touched.",
+      '--turns-back <n> ends the copy n finished turns earlier. The result shows the start of the response the copy ends with.',
+      '--name names the new tab (default: the original name with "(fork)"). The tab opens beside the original without taking focus; --focus switches to it.',
+      '--prompt sends the new chat its first message, marked as coming from the caller or --by. Without it the fork waits at rest until `orca agent send`.',
+      '`--from <id>` is accepted in place of the positional ID. `--before-open-prompt` and `--surface chat` are accepted and change nothing: both are what the command always does.',
+      'Runs on the host that holds the original, and the fork lives there; reach a paired host with `--environment`. Claude and Codex chats fork at any finished turn; other agents only at the newest.'
+    ],
+    examples: [
+      "orca agent fork orca_session_id:3540ecf3-47c3-4876-b825-81bf5d6b3595 --name 'sales stand-in' --prompt 'Stand in for the original while it waits on its question: answer status questions only.' --by executive --json"
+    ]
   }
 ]

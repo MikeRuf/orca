@@ -124,9 +124,11 @@ import {
 import {
   AgentAnswerPromptParams,
   AgentDismissPromptParams,
+  AgentForkParams,
   AgentListParams,
   AgentPromptsParams,
   AgentReadParams,
+  AgentSendParams,
   AgentShowParams
 } from './agent-conversation-params'
 import { AgentLaunch, AgentLaunchReplay } from './agent-launch/agent-launch-params'
@@ -1211,11 +1213,13 @@ export const RPC_PARAMS_BY_METHOD = {
   'accounts.zcodePlanSaveApiKey': UsageCredentialApiKeyParams,
   'agent.answerPrompt': AgentAnswerPromptParams,
   'agent.dismissPrompt': AgentDismissPromptParams,
+  'agent.fork': AgentForkParams,
   'agent.launch': AgentLaunch,
   'agent.launchReplay': AgentLaunchReplay,
   'agent.list': AgentListParams,
   'agent.prompts': AgentPromptsParams,
   'agent.read': AgentReadParams,
+  'agent.send': AgentSendParams,
   'agent.show': AgentShowParams,
   'agentActivity.clear': AgentActivityClearParams,
   'agentActivity.orchestration': AgentActivityOrchestrationParams,

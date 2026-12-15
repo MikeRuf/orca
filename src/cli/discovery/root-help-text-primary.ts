@@ -153,6 +153,8 @@ export const ROOT_HELP_TEXT_PRIMARY = [
   '  agent prompts             Show the question or permission prompt a chat is waiting on',
   "  agent answer              Answer another chat's open question dialog",
   "  agent dismiss             Close another chat's question dialog without answering",
+  '  agent send                Send a message into another chat, starting a turn in it',
+  "  agent fork                Fork a chat's conversation into a new chat beside it",
   '  agent hooks               Inspect and toggle Orca agent lifecycle hooks',
   '  claude-teams              Start Claude Code Agent Teams in the current Orca terminal',
   '',

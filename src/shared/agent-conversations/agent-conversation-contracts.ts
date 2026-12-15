@@ -83,5 +83,7 @@ export const AGENT_CONVERSATION_REFUSAL_CODES = {
   promptChanged: 'agent_prompt_changed',
   invalidAnswer: 'agent_invalid_answer',
   permissionPrompt: 'agent_permission_prompt',
-  ownPrompt: 'agent_own_prompt'
+  ownPrompt: 'agent_own_prompt',
+  ownChat: 'agent_own_chat',
+  noForkPoint: 'agent_no_fork_point'
 } as const
