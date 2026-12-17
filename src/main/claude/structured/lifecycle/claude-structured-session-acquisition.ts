@@ -1,5 +1,6 @@
 import type { AgentSessionAcquisition } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter'
 import { claudeChatConnectionOpener } from '../../relay/claude-kept-agent-connection'
+import { openClaudeWithRenameNotes } from '../claude-rename-notes'
 import { claudeLaunchPermissions } from '../permissions/claude-structured-inbound-control'
 import * as replay from '../turns/claude-replay-turn-resolution'
 import { claudeFrameSendFacts } from '../turns/claude-command-lifecycle'
@@ -186,9 +187,12 @@ export async function acquireClaudeSession({
     naming?.launch(launch)
     attempt.launch = launch
     observedLeafUuid = launch.resumeLeafUuid
-    const openChat = claudeChatConnectionOpener(sessionId, deps.openConnection, launch)
+    const open = openClaudeWithRenameNotes(
+      claudeChatConnectionOpener(sessionId, deps.openConnection, launch),
+      launch
+    )
     const connection = await withAgentSessionCreatePhase('spawn', input.recordPhase, () =>
-      openChat(
+      open(
         {
           pathToClaudeCodeExecutable: launch.pathToClaudeCodeExecutable,
           prefixArgs: launch.prefixArgs,
