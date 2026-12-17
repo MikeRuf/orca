@@ -44,8 +44,9 @@ export function projectAgentConversationList(
       if (filter.state && row.state !== filter.state) {
         continue
       }
-      // A chat's pane key leads with its tab id.
-      const chatSessionId = structuredAgentSessionIdFromTabId(row.paneKey)
+      // A chat's pane key is `<tab id>:<leaf id>`; the session id is in the tab id alone. Passing
+      // the whole key kept the leaf on the id, so no record or open prompt was ever found.
+      const chatSessionId = structuredAgentSessionIdFromTabId(row.paneKey.split(':')[0] ?? '')
       agents.push({
         orcaSessionId: row.orcaSessionId ?? null,
         kind: chatSessionId === null ? 'terminal' : 'chat',
