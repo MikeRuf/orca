@@ -1,3 +1,4 @@
+import { ForkBuildUpdateNote } from '../../dev-update/ForkBuildUpdateNote'
 import { getUpdateInstallBlockGuidance } from '../../maintenance/update-card/update-install-block-guidance'
 import type React from 'react'
 import { useEffect, useRef, useState } from 'react'
@@ -194,6 +195,7 @@ export function GeneralUpdateSettingsSection({
           ) : null}
         </div>
 
+        <ForkBuildUpdateNote withInstall />
         {showManualRestart && (
           // The action follows its copy and wraps below it, end-aligned, when narrow.
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">

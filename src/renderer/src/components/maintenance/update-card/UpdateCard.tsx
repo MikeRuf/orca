@@ -1,3 +1,4 @@
+import { ForkBuildUpdateNote } from '../../dev-update/ForkBuildUpdateNote'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
 import type { ChangelogData } from '../../../../../shared/updater/update-status-types'
@@ -184,7 +185,8 @@ export function UpdateCard(): React.JSX.Element | null {
       onChooseLocalBuild: () => void window.api.updater.check({ localBuild: true }),
       onEnableHttp1Compatibility: handleEnableHttp1Compatibility,
       onRetryDownload: handleUpdate,
-      onRecheck: () => void window.api.updater.check({ includePrerelease: false }),
+      onRecheck: () =>
+        void window.api.updater.check({ includePrerelease: false, officialRelease: true }),
       onInstallRetry: handleInstallRetry,
       // Resolves once quit is requested; a cancelled quit leaves this recovery in place.
       onQuitToInstall: () => void window.api.app.quit().catch(console.error)
@@ -305,6 +307,9 @@ export function UpdateCard(): React.JSX.Element | null {
         onKeyDown={handleKeyDown}
         className={`py-0 gap-0 ${animationClass}`}
       >
+        {'version' in status && status.version ? (
+          <ForkBuildUpdateNote className="px-4 pt-3" />
+        ) : null}
         {cardContent}
       </Card>
     </div>
