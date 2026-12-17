@@ -8,6 +8,7 @@ import {
 } from './native-chat-restart-host-offer'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { getStructuredAgentSessionStatusFeed } from '@/runtime/native-chat/status/structured-agent-session-status-feed'
+import { answerServerRestart } from './native-chat-server-restart-auto-resume'
 import { markNativeChatLaunchResumeDecided } from './native-chat-launch-resume-decision'
 import {
   nextResumeRun,
@@ -315,11 +316,8 @@ export function createNativeChatRestartOccurrence(
 
   const discovery = createRemoteRestartOfferLifecycle({
     read: (allowed) => readNativeChatRestartOffer(allowed, true),
-    requestDialog: () => {
-      if (current()) {
-        requestNativeChatResumeOnRestartDialog()
-      }
-    },
+    requestDialog: () =>
+      current() && answerServerRestart(api, requestNativeChatResumeOnRestartDialog),
     currentAction: () => turn.begun()
   })
   function dispose(): void {
@@ -331,7 +329,7 @@ export function createNativeChatRestartOccurrence(
     consumeNativeChatResumeOnRestartDialogRequest()
   }
 
-  return {
+  const api = {
     getNativeChatRestartOffer: (): NativeChatRestartOffer => offer,
     getNativeChatRestartResuming: (): readonly string[] => resuming,
     getNativeChatRestartRun: (): ResumeRun | null => run,
@@ -347,4 +345,5 @@ export function createNativeChatRestartOccurrence(
     observeRuntimeStatus: discovery.observeRuntimeStatus,
     readNativeChatRestartOffer
   }
+  return api
 }
