@@ -17,7 +17,8 @@ import type {
 } from '../../../../../shared/agent-conversations/agent-conversation-contracts'
 import {
   agentConversationPlaces,
-  projectAgentConversationList
+  projectAgentConversationList,
+  type AgentOpenPromptReader
 } from '../../../agent-conversations/agent-conversation-list'
 import { resolveAgentConversation } from '../../../agent-conversations/agent-conversation-address'
 import { readAgentConversation } from '../../../agent-conversations/agent-conversation-read'
@@ -45,6 +46,15 @@ import {
   readAgentSessionRecordStore
 } from '../../../orchestration/addressing/session-lineage/structured-session-lineage'
 import { claudeConversationPresence } from '../../../../claude/transcripts/claude-conversation-presence'
+
+/** The open prompts of a chat's last status publish. The published snapshot carries them as an
+ *  array although its type names the observed work's method (external conversations read it as
+ *  an array too); calling it threw and failed the whole list. Either shape is read. */
+function publishedPrompts(work: unknown): ReturnType<AgentOpenPromptReader> {
+  const prompts = (work as { actionablePrompts?: unknown } | undefined)?.actionablePrompts
+  const value = typeof prompts === 'function' ? (prompts as () => unknown).call(work) : prompts
+  return Array.isArray(value) ? (value as ReturnType<AgentOpenPromptReader>) : undefined
+}
 
 // Listing reads every workspace's open agents, so no workspace page may hide one.
 const AGENT_LIST_WORKTREE_LIMIT = 10_000
@@ -78,8 +88,7 @@ export const AGENT_CONVERSATION_METHODS = [
         ps,
         params,
         // The last status publish, never a journal read per row.
-        (sessionId) =>
-          getStructuredAgentSessionHost()?.publishedWork(sessionId)?.actionablePrompts(),
+        (sessionId) => publishedPrompts(getStructuredAgentSessionHost()?.publishedWork(sessionId)),
         (sessionId) => {
           const record = store?.getRecord(sessionId)
           return record ? claudeConversationPresence(record) === 'missing' : false
