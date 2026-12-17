@@ -20,11 +20,20 @@ import { runtimeWorktreeAgentRowNames } from '../workspaces/process-listing/runt
 import type { RuntimeOrchestrationSenderNames } from '../orchestration/mailbox/senders/runtime-orchestration-sender-names'
 import { parsePaneKey } from '../../../shared/workspace-layout/stable-pane-id'
 import { chatPaneKey } from '../../../shared/agent-session/view/structured-agent-session-projection'
+import { agentPromptState } from './agent-conversation-prompt-views'
+
+/** The prompts a chat this host runs has open, by its session id; undefined for one it doesn't run. */
+export type AgentOpenPromptReader = (sessionId: string) => Parameters<typeof agentPromptState>[1]
+
+/** Whether a chat's saved provider conversation is known to be gone, by its session id. */
+export type AgentConversationMissingReader = (sessionId: string) => boolean
 
 /** `worktree.ps` agent rows as one flat list of chats and terminal agents, oldest state first. */
 export function projectAgentConversationList(
   ps: RuntimeWorktreePsResult,
-  filter: { worktreeId?: string; state?: AgentStatusState } = {}
+  filter: { worktreeId?: string; state?: AgentStatusState } = {},
+  openPrompts: AgentOpenPromptReader = () => undefined,
+  conversationMissing: AgentConversationMissingReader = () => false
 ): AgentListResult {
   const agents: AgentConversationRow[] = []
   for (const worktree of ps.worktrees) {
@@ -35,12 +44,22 @@ export function projectAgentConversationList(
       if (filter.state && row.state !== filter.state) {
         continue
       }
+      // A chat's pane key is `<tab id>:<leaf id>`; the session id is in the tab id alone. Passing
+      // the whole key kept the leaf on the id, so no record or open prompt was ever found.
+      const chatSessionId = structuredAgentSessionIdFromTabId(row.paneKey.split(':')[0] ?? '')
       agents.push({
         orcaSessionId: row.orcaSessionId ?? null,
-        // A chat's pane key leads with its tab id.
-        kind: structuredAgentSessionIdFromTabId(row.paneKey) === null ? 'terminal' : 'chat',
+        kind: chatSessionId === null ? 'terminal' : 'chat',
         agent: row.agentType,
         state: row.state,
+        // A lost conversation outranks every other state: nothing sent to it will ever run.
+        promptState:
+          chatSessionId !== null && conversationMissing(chatSessionId)
+            ? 'conversation-missing'
+            : agentPromptState(
+                row.state,
+                chatSessionId === null ? undefined : openPrompts(chatSessionId)
+              ),
         worktreeId: worktree.worktreeId,
         workspace: worktree.displayName,
         ...(worktree.repo && worktree.workspaceKind !== 'folder-workspace'

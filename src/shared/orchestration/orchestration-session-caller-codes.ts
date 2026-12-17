@@ -10,6 +10,8 @@ export const ORCHESTRATION_SESSION_CALLER_ERROR_CODES = {
   notLive: 'session_caller_not_live',
   /** The id names a terminal agent, which mail cannot reach by id yet. */
   terminalAgent: 'session_caller_terminal_agent',
+  /** The chat's saved provider conversation is gone from disk, so it can never take a turn. */
+  conversationMissing: 'session_caller_conversation_missing',
   /** A request with no session id named a chat's address as its caller. */
   chatNotDeclarable: 'session_caller_chat_not_declarable'
 } as const
