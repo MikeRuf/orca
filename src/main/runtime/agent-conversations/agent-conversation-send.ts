@@ -17,7 +17,6 @@ import {
   type AgentCliCaller
 } from './agent-conversation-chat-access'
 import { AgentConversationRefusal } from './agent-conversation-refusal'
-import { readAgentSessionRecordStore } from '../orchestration/addressing/session-lineage/structured-session-lineage'
 import {
   claudeConversationPresence,
   missingConversationMessage
@@ -44,15 +43,6 @@ export async function deliverAgentCliMessage(
   command: 'send' | 'fork',
   text: string
 ): Promise<{ delivery: AgentSendDelivery; clientMessageId: string }> {
-  // Refused before anything is queued: a chat with no saved conversation fails every start, and
-  // the message would otherwise sit unseen behind that failure while the sender hears "sent".
-  const running = readAgentSessionRecordStore()?.getRecord(chat.sessionId)
-  if (running && claudeConversationPresence(running) === 'missing') {
-    throw new AgentConversationRefusal(
-      CODES.conversationMissing,
-      `${missingConversationMessage(chat.orcaSessionId)} Nothing was sent.`
-    )
-  }
   const typedBy = typedByOf(ctx)
   const outcome = await sendAgentTurn({
     kind: 'structured-session',
@@ -96,6 +86,16 @@ export async function sendAgentMessage(
     code: CODES.ownChat,
     message: 'An agent cannot send a message to its own chat. Nothing was sent.'
   })
+  // Refused before anything is queued: a chat with no saved conversation fails every start, and
+  // the message would otherwise sit unseen behind that failure while the sender hears "sent".
+  // The resolver's own store, which it opened itself when the host had none registered yet.
+  const running = resolved.store.getRecord(chat.sessionId)
+  if (running && claudeConversationPresence(running) === 'missing') {
+    throw new AgentConversationRefusal(
+      CODES.conversationMissing,
+      `${missingConversationMessage(chat.orcaSessionId)} Nothing was sent.`
+    )
+  }
   const sent = await deliverAgentCliMessage(
     ctx,
     { ...chat, fence: agentChatFence(chat) },

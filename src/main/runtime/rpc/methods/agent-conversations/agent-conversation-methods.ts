@@ -40,7 +40,10 @@ import type {
   AgentSendResult
 } from '../../../../../shared/agent-conversations/agent-send-contracts'
 import { getStructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import { readAgentSessionRecordStore } from '../../../orchestration/addressing/session-lineage/structured-session-lineage'
+import {
+  conversationRecordReader,
+  readAgentSessionRecordStore
+} from '../../../orchestration/addressing/session-lineage/structured-session-lineage'
 import { claudeConversationPresence } from '../../../../claude/transcripts/claude-conversation-presence'
 
 // Listing reads every workspace's open agents, so no workspace page may hide one.
@@ -63,7 +66,14 @@ export const AGENT_CONVERSATION_METHODS = [
         false,
         params.worktreeId
       )
-      const store = readAgentSessionRecordStore()
+      // As the address resolver does: the host's store, else the store opened directly, so a
+      // host that has not registered yet still gets lost conversations marked.
+      const store =
+        readAgentSessionRecordStore() ??
+        (await runtime
+          .openAgentSessionRecordStore()
+          .then(conversationRecordReader)
+          .catch(() => null))
       return projectAgentConversationList(
         ps,
         params,
