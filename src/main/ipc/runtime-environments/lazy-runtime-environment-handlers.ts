@@ -4,6 +4,10 @@ import {
   registerManagedServerActions,
   type ManagedServerActions
 } from '../../runtime/hosts/management/managed-server-actions-registry'
+import {
+  registerRuntimeSshAccessActions,
+  type RuntimeSshAccessActions
+} from '../../runtime/hosts/management/runtime-ssh-access-actions-registry'
 import { registerLazyIpcHandleGroup } from '../lazy-ipc-handle-group'
 import { clearPublishedManagedServer } from '../ssh/ssh-renderer-broadcast'
 
@@ -11,6 +15,20 @@ export type LazyRuntimeEnvironmentHandlersOptions = {
   store: Store
   getUserDataPath: () => string
   invalidateTransport: (environmentId: string) => Promise<void>
+}
+
+// Loads the SSH stack on first use, so a desktop that never links a route pays nothing at startup.
+function createLazyRuntimeSshAccessActions(
+  options: LazyRuntimeEnvironmentHandlersOptions
+): RuntimeSshAccessActions {
+  const load = async (): Promise<RuntimeSshAccessActions> =>
+    (await import('./connectivity/runtime-ssh-access-actions')).createRuntimeSshAccessActions(
+      options
+    )
+  return {
+    link: async (...args) => (await load()).link(...args),
+    unlink: async (...args) => (await load()).unlink(...args)
+  }
 }
 
 function createLazyManagedServerActions(
@@ -95,6 +113,8 @@ export function registerLazyRuntimeEnvironmentHandlers(
       registerRuntimeSshAccessHandlers({ getUserDataPath, invalidateTransport }, ipc)
     }
   )
+  // The CLI reaches the same link and unlink through runtime RPC, with no window involved.
+  registerRuntimeSshAccessActions(createLazyRuntimeSshAccessActions(options))
 
   registerLazyIpcHandleGroup(
     ['runtimeEnvironments:deployOrcad', 'runtimeEnvironments:getOrcadStatus'],
