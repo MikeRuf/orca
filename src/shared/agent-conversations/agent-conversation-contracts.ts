@@ -85,5 +85,6 @@ export const AGENT_CONVERSATION_REFUSAL_CODES = {
   permissionPrompt: 'agent_permission_prompt',
   ownPrompt: 'agent_own_prompt',
   ownChat: 'agent_own_chat',
-  noForkPoint: 'agent_no_fork_point'
+  noForkPoint: 'agent_no_fork_point',
+  conversationMissing: 'agent_conversation_missing'
 } as const

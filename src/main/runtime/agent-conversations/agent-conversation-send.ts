@@ -17,6 +17,11 @@ import {
   type AgentCliCaller
 } from './agent-conversation-chat-access'
 import { AgentConversationRefusal } from './agent-conversation-refusal'
+import { readAgentSessionRecordStore } from '../orchestration/addressing/session-lineage/structured-session-lineage'
+import {
+  claudeConversationPresence,
+  missingConversationMessage
+} from '../../claude/transcripts/claude-conversation-presence'
 
 const SEND_TERMINAL_HINT =
   'runs in a terminal, which takes typed input. Use `orca terminal send` on its terminal.'
@@ -39,6 +44,15 @@ export async function deliverAgentCliMessage(
   command: 'send' | 'fork',
   text: string
 ): Promise<{ delivery: AgentSendDelivery; clientMessageId: string }> {
+  // Refused before anything is queued: a chat with no saved conversation fails every start, and
+  // the message would otherwise sit unseen behind that failure while the sender hears "sent".
+  const running = readAgentSessionRecordStore()?.getRecord(chat.sessionId)
+  if (running && claudeConversationPresence(running) === 'missing') {
+    throw new AgentConversationRefusal(
+      CODES.conversationMissing,
+      `${missingConversationMessage(chat.orcaSessionId)} Nothing was sent.`
+    )
+  }
   const typedBy = typedByOf(ctx)
   const outcome = await sendAgentTurn({
     kind: 'structured-session',

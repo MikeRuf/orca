@@ -25,11 +25,15 @@ import { agentPromptState } from './agent-conversation-prompt-views'
 /** The prompts a chat this host runs has open, by its session id; undefined for one it doesn't run. */
 export type AgentOpenPromptReader = (sessionId: string) => Parameters<typeof agentPromptState>[1]
 
+/** Whether a chat's saved provider conversation is known to be gone, by its session id. */
+export type AgentConversationMissingReader = (sessionId: string) => boolean
+
 /** `worktree.ps` agent rows as one flat list of chats and terminal agents, oldest state first. */
 export function projectAgentConversationList(
   ps: RuntimeWorktreePsResult,
   filter: { worktreeId?: string; state?: AgentStatusState } = {},
-  openPrompts: AgentOpenPromptReader = () => undefined
+  openPrompts: AgentOpenPromptReader = () => undefined,
+  conversationMissing: AgentConversationMissingReader = () => false
 ): AgentListResult {
   const agents: AgentConversationRow[] = []
   for (const worktree of ps.worktrees) {
@@ -47,10 +51,14 @@ export function projectAgentConversationList(
         kind: chatSessionId === null ? 'terminal' : 'chat',
         agent: row.agentType,
         state: row.state,
-        promptState: agentPromptState(
-          row.state,
-          chatSessionId === null ? undefined : openPrompts(chatSessionId)
-        ),
+        // A lost conversation outranks every other state: nothing sent to it will ever run.
+        promptState:
+          chatSessionId !== null && conversationMissing(chatSessionId)
+            ? 'conversation-missing'
+            : agentPromptState(
+                row.state,
+                chatSessionId === null ? undefined : openPrompts(chatSessionId)
+              ),
         worktreeId: worktree.worktreeId,
         workspace: worktree.displayName,
         ...(worktree.repo && worktree.workspaceKind !== 'folder-workspace'

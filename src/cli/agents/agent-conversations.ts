@@ -87,7 +87,11 @@ function address(row: { orcaSessionId: string | null }): string {
 function formatAgentRow(row: AgentConversationRow): string {
   return [
     `${row.repo ? `${row.repo} › ` : ''}${row.workspace} · ${row.agent ?? 'agent'} ${row.kind} · ${row.state}${
-      row.promptState?.startsWith('blocked-') ? ` · ${row.promptState}` : ''
+      row.promptState === 'conversation-missing'
+        ? ' · BROKEN: saved conversation missing, cannot take a turn'
+        : row.promptState?.startsWith('blocked-')
+          ? ` · ${row.promptState}`
+          : ''
     }`,
     `  id: ${address(row)}`,
     ...(row.title ? [`  title: ${row.title}`] : []),

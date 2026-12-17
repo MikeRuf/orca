@@ -40,6 +40,8 @@ import type {
   AgentSendResult
 } from '../../../../../shared/agent-conversations/agent-send-contracts'
 import { getStructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
+import { readAgentSessionRecordStore } from '../../../orchestration/addressing/session-lineage/structured-session-lineage'
+import { claudeConversationPresence } from '../../../../claude/transcripts/claude-conversation-presence'
 
 // Listing reads every workspace's open agents, so no workspace page may hide one.
 const AGENT_LIST_WORKTREE_LIMIT = 10_000
@@ -54,14 +56,26 @@ export const AGENT_CONVERSATION_METHODS = [
     name: 'agent.list',
     permission: 'workspace',
     params: AgentListParams,
-    handler: async (params, { runtime }): Promise<AgentListResult> =>
-      projectAgentConversationList(
-        await runtime.getWorktreePs(AGENT_LIST_WORKTREE_LIMIT, true, false, params.worktreeId),
+    handler: async (params, { runtime }): Promise<AgentListResult> => {
+      const ps = await runtime.getWorktreePs(
+        AGENT_LIST_WORKTREE_LIMIT,
+        true,
+        false,
+        params.worktreeId
+      )
+      const store = readAgentSessionRecordStore()
+      return projectAgentConversationList(
+        ps,
         params,
         // The last status publish, never a journal read per row.
         (sessionId) =>
-          getStructuredAgentSessionHost()?.publishedWork(sessionId)?.actionablePrompts()
+          getStructuredAgentSessionHost()?.publishedWork(sessionId)?.actionablePrompts(),
+        (sessionId) => {
+          const record = store?.getRecord(sessionId)
+          return record ? claudeConversationPresence(record) === 'missing' : false
+        }
       )
+    }
   }),
   defineMethod({
     name: 'agent.show',

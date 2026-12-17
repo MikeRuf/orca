@@ -2,12 +2,15 @@
  *  prompt, read and answered from the CLI by another agent or a person at a shell. */
 
 /** Whether an agent can take work now. `blocked-on-question` and `blocked-on-permission` mean a
- *  dialog is open and everything handed to the agent queues behind it. */
+ *  dialog is open and everything handed to the agent queues behind it. `conversation-missing`
+ *  means the chat's saved provider conversation is gone from disk: it can never take another
+ *  turn, and sends to it are refused. */
 export const AGENT_PROMPT_STATES = [
   'working',
   'blocked-on-question',
   'blocked-on-permission',
-  'idle'
+  'idle',
+  'conversation-missing'
 ] as const
 export type AgentPromptState = (typeof AGENT_PROMPT_STATES)[number]
 
