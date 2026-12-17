@@ -33,8 +33,10 @@ export function claudeConversationPresence(
     return 'unknown'
   }
   const last = record.providerHandleChain.at(-1)
-  const handle = last?.handle as { sessionId?: unknown } | undefined
-  const sessionId = typeof handle?.sessionId === 'string' ? handle.sessionId : null
+  // Decoded handles name the conversation `nativeId`; the stored form spells it `sessionId`.
+  const handle = last?.handle as { nativeId?: unknown; sessionId?: unknown } | undefined
+  const id = handle?.nativeId ?? handle?.sessionId
+  const sessionId = typeof id === 'string' && id ? id : null
   if (!last || !sessionId || now - last.observedAt < FRESH_HANDLE_GRACE_MS) {
     return 'unknown'
   }
