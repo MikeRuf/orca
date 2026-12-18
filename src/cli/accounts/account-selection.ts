@@ -52,7 +52,7 @@ type ClaudeCodexSnapshot = {
   codex: CodexRateLimitAccountsState
 }
 
-function claudeAccounts({ client, json }: HandlerContext): ProviderAccounts {
+export function claudeAccounts({ client, json }: HandlerContext): ProviderAccounts {
   const read = () => client.call<ClaudeCodexSnapshot>('accounts.list', { refreshUsage: false })
   const print = async (method: string, accountId: string | null) =>
     printResult(
@@ -213,7 +213,7 @@ function isAccountAgent(value: string): value is AccountAgent {
 
 // Why required: switching or removing an account decides which subscription is billed,
 // so the provider is never guessed.
-function readAgentFlag(ctx: HandlerContext): AccountAgent {
+export function readAgentFlag(ctx: HandlerContext): AccountAgent {
   const agent = ctx.flags.get('agent')
   if (typeof agent !== 'string') {
     throw new RuntimeClientError('invalid_argument', AGENT_FLAG_HINT)
@@ -256,7 +256,7 @@ function resolveAccountId(
   return resolveSavedAccountId(label, accounts, query)
 }
 
-function resolveSavedAccountId(
+export function resolveSavedAccountId(
   label: string,
   accounts: readonly AccountChoice[],
   query: string
