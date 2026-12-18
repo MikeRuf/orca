@@ -5,6 +5,7 @@ import { emitPeerMailReturnedWindowEvent } from '@/lib/peer-mail-returned-window
 import { emitMcpServersChangedWindowEvent } from '@/lib/mcp-servers-changed-window-event'
 import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { noteRemoteAgentOrchestrationChanged } from '@/runtime/agent-orchestration/remote-agent-orchestration'
+import { answerRuntimeUiAutomationCommand } from '@/lib/ui-automation/ui-automation-command-handler'
 
 /** Re-emits a server's events that renderer pages listen for as window events; true when handled. */
 export function emitRuntimeClientWindowEvent(
@@ -34,6 +35,10 @@ export function emitRuntimeClientWindowEvent(
   }
   if (event.type === 'workspaceCleanupRunFinished') {
     emitWorkspaceCleanupRunFinishedWindowEvent({ environmentId, run: event.run })
+    return true
+  }
+  if (event.type === 'uiAutomationCommand') {
+    answerRuntimeUiAutomationCommand(environmentId, event)
     return true
   }
   return false
