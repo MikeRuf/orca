@@ -22,6 +22,8 @@ export type UpdateCheckOptions = {
   targetTag?: string
   /** One-off "install now" that skips the user's update delay. */
   ignoreUpdateDelay?: boolean
+  /** Fork builds: the person chose the official feed, knowing it replaces the fork build. */
+  officialRelease?: boolean
 }
 
 /** A newer release withheld by the user's update delay; ISO timestamps survive IPC/RPC. */
