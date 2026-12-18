@@ -313,7 +313,7 @@ export function NativeChatQuestionCard({
           <div
             data-native-chat-dock-unsqueezed
             // Short of room (fit level card), options and typed answers scroll as one body, still tall
-            // enough for option 1 while the question keeps its own two-line floor in the pinned band.
+            // enough for option 1 while the question keeps its own eight-line floor in the pinned band.
             className="native-chat-question-card-body scrollbar-sleek flex min-h-0 shrink flex-col [[data-native-chat-dock-fit~=card]_&]:min-h-[calc(var(--spacing)*14)] [[data-native-chat-dock-fit~=card]_&]:overflow-y-auto"
           >
             {q.options.length > 0 ? (
