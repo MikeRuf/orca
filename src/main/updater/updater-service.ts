@@ -15,6 +15,7 @@ import { UpdaterSetup, type UpdaterSetupOptions } from './lifecycle/updater-setu
 import type { UpdateInstallMode } from './lifecycle/updater-state'
 import { setDesktopReportUpdateStatus } from '../orca-profiles/cloud-auth/desktop-client-report'
 import { registerUpdaterService } from './updater-service-slot'
+import { answerUpdateCheckForDevBuild } from '../dev-update/dev-update-check'
 
 const updater = new UpdaterSetup()
 setDesktopReportUpdateStatus(() => updater.getUpdateStatus())
@@ -66,6 +67,10 @@ export function checkForUpdates(): void {
 }
 
 export function checkForUpdatesFromMenu(options?: UpdateCheckOptions): void {
+  // The one door for the Help menu, Settings, the app menu and the tray.
+  if (answerUpdateCheckForDevBuild(options)) {
+    return
+  }
   updater.checkForUpdatesFromMenu(options)
 }
 
