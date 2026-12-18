@@ -19,6 +19,7 @@ export const allAccounts = defineFixture({
           onSetDefault={noop}
           onSignIn={noop}
           onOpenChat={noop}
+          onMoveAll={async () => 'Now the default, with 2 more projects and 3 more chats.'}
           onAddAccount={noop}
           onManageAccounts={noop}
         />
