@@ -4,6 +4,12 @@ import { useAppStore } from '@/store/index'
 import { useTranslate } from '@/i18n/use-translate'
 import { SidebarHeaderActions } from './sidebar-header-actions'
 import { SidebarSectionHeader } from '../SidebarSectionHeader'
+import { ContextMenuItem } from '@/components/ui/context-menu'
+import { SidebarSectionConfigureDialog } from '../SidebarSectionConfigureDialog'
+import {
+  sidebarSectionHeaderStyles,
+  useSidebarSectionHeaderLook
+} from '../sidebar-section-header-look'
 import { PROJECTS_SECTION_GROUP_KEY } from '../../../../../shared/sidebar-list/sections/group-keys'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverAnchor } from '@/components/ui/popover'
@@ -76,6 +82,12 @@ const SidebarHeader = React.memo(function SidebarHeader({
     agentsViewActive ? 'Turn off activity view' : 'View activity'
   )
 
+  // Fork: one configured look for this header whether it reads Projects or Workspaces; the
+  // Activity inbox keeps its own.
+  const [configureOpen, setConfigureOpen] = React.useState(false)
+  const projectsLook = useSidebarSectionHeaderLook('projects')
+  const configurable = !inboxShowing
+
   const fold = collapsible
     ? {
         collapsed: projectsCollapsed,
@@ -89,85 +101,106 @@ const SidebarHeader = React.memo(function SidebarHeader({
     : undefined
 
   return (
-    <SidebarSectionHeader
-      title={sidebarTitle}
-      sectionId={inboxShowing ? 'activity' : groupBy === 'repo' ? 'projects' : 'workspaces'}
-      reorderable={collapsible}
-      fold={fold}
-      tourTarget={groupBy === 'repo' && !inboxShowing ? 'projects-collapse-all' : undefined}
-      // WorktreeList portals the collapse-all toggle here; it owns the rendered project rows.
-      titleAccessory={
-        <div
-          ref={projectsCollapseTarget}
-          className="relative flex shrink-0 items-center empty:hidden"
-        />
-      }
-
-      actions={
-        <>
-          {activityInbox ? null : (
-            <Popover
-              open={introOpen}
-              onOpenChange={(open) => {
-                if (!open) {
-                  acknowledgeIntro()
-                }
-              }}
-            >
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <span className="inline-flex shrink-0">
-                    <PopoverAnchor asChild>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon-xs"
-                        className={cn(
-                          'w-8 text-muted-foreground',
-                          agentsViewActive &&
-                            'bg-foreground/10 text-foreground hover:bg-foreground/15 dark:hover:bg-foreground/15'
-                        )}
-                        aria-label={activityLabel}
-                        aria-pressed={agentsViewActive}
-                        aria-describedby={activityBadgeId}
-                        onClick={() => setSidebarBody?.(agentsViewActive ? 'workspaces' : 'agents')}
-                      >
-                        <span className="relative h-5 w-6 shrink-0">
-                          <Bell className="absolute left-0 top-1 size-3" />
-                          <span
-                            id={activityBadgeId}
-                            ref={activityBadgeTarget}
-                            className="pointer-events-none absolute inset-0"
-                          />
-                        </span>
-                      </Button>
-                    </PopoverAnchor>
-                  </span>
-                </TooltipTrigger>
-                <TooltipContent side="bottom" sideOffset={6}>
-                  {activityLabel}
-                </TooltipContent>
-              </Tooltip>
-              {hasOpenedIntro ? (
-                <Suspense fallback={null}>
-                  <LazyAgentsSidebarIntroPopoverContent
-                    introTitleId={introTitleId}
-                    introDescriptionId={introDescriptionId}
-                    onAcknowledge={acknowledgeIntro}
-                  />
-                </Suspense>
-              ) : null}
-            </Popover>
-          )}
-          <SidebarHeaderActions
-            onWorkspaceBoardMenuOpenChange={onWorkspaceBoardMenuOpenChange}
-            agentsViewActive={agentsViewActive}
-            inboxShowing={inboxShowing}
-            activityOptionsTarget={activityOptionsTarget}
+    <>
+      <SidebarSectionHeader
+        title={sidebarTitle}
+        lookStyles={configurable ? sidebarSectionHeaderStyles(projectsLook) : undefined}
+        contextMenu={
+          configurable ? (
+            <ContextMenuItem onSelect={() => setConfigureOpen(true)}>
+              {t('auto.components.tabShortcuts.configure', 'Configure…')}
+            </ContextMenuItem>
+          ) : undefined
+        }
+        sectionId={inboxShowing ? 'activity' : groupBy === 'repo' ? 'projects' : 'workspaces'}
+        reorderable={collapsible}
+        fold={fold}
+        tourTarget={groupBy === 'repo' && !inboxShowing ? 'projects-collapse-all' : undefined}
+        // WorktreeList portals the collapse-all toggle here; it owns the rendered project rows.
+        titleAccessory={
+          <div
+            ref={projectsCollapseTarget}
+            className="relative flex shrink-0 items-center empty:hidden"
           />
-        </>
-      }
-    />
+        }
+
+        actions={
+          <>
+            {activityInbox ? null : (
+              <Popover
+                open={introOpen}
+                onOpenChange={(open) => {
+                  if (!open) {
+                    acknowledgeIntro()
+                  }
+                }}
+              >
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <span className="inline-flex shrink-0">
+                      <PopoverAnchor asChild>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-xs"
+                          className={cn(
+                            'w-8 text-muted-foreground',
+                            agentsViewActive &&
+                              'bg-foreground/10 text-foreground hover:bg-foreground/15 dark:hover:bg-foreground/15'
+                          )}
+                          aria-label={activityLabel}
+                          aria-pressed={agentsViewActive}
+                          aria-describedby={activityBadgeId}
+                          onClick={() =>
+                            setSidebarBody?.(agentsViewActive ? 'workspaces' : 'agents')
+                          }
+                        >
+                          <span className="relative h-5 w-6 shrink-0">
+                            <Bell className="absolute left-0 top-1 size-3" />
+                            <span
+                              id={activityBadgeId}
+                              ref={activityBadgeTarget}
+                              className="pointer-events-none absolute inset-0"
+                            />
+                          </span>
+                        </Button>
+                      </PopoverAnchor>
+                    </span>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" sideOffset={6}>
+                    {activityLabel}
+                  </TooltipContent>
+                </Tooltip>
+                {hasOpenedIntro ? (
+                  <Suspense fallback={null}>
+                    <LazyAgentsSidebarIntroPopoverContent
+                      introTitleId={introTitleId}
+                      introDescriptionId={introDescriptionId}
+                      onAcknowledge={acknowledgeIntro}
+                    />
+                  </Suspense>
+                ) : null}
+              </Popover>
+            )}
+            <SidebarHeaderActions
+              onWorkspaceBoardMenuOpenChange={onWorkspaceBoardMenuOpenChange}
+              agentsViewActive={agentsViewActive}
+              inboxShowing={inboxShowing}
+              activityOptionsTarget={activityOptionsTarget}
+            />
+          </>
+        }
+      />
+      {configureOpen ? (
+        <SidebarSectionConfigureDialog
+          open
+          onOpenChange={setConfigureOpen}
+          headerId="projects"
+          title={sidebarTitle}
+          defaultFontSize={12}
+        />
+      ) : null}
+    </>
   )
 })
 
