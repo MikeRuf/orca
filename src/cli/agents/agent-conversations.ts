@@ -6,7 +6,6 @@ import {
 } from '../arguments/flags'
 import { printResult } from '../output/command-result-output'
 import { RuntimeClientError } from '../runtime/connection/types'
-import type { RuntimeClient } from '../runtime/client'
 import { getOptionalWorktreeSelector } from '../workspace-selection/workspace-selector'
 import {
   annotateOmittedHostScope,
@@ -22,13 +21,12 @@ import {
   type AgentReadTool,
   type AgentShowResult
 } from '../../shared/agent-conversations/agent-conversation-contracts'
+import { AGENT_PROMPT_HANDLERS } from './agent-prompts'
+import { AGENT_SEND_HANDLERS } from './agent-send'
+import { callAgentMethod } from './agent-method-call'
 import { AGENT_STATUS_STATES } from '../../shared/agent-status/contracts/agent-status-types'
 import type { RuntimeWorktreeRecord } from '../../shared/worktree/catalog/runtime-worktree-contracts'
 import { ORCA_SESSION_ADDRESS_PREFIX } from '../../shared/agent-session/identity/orca-session-address-prefix'
-import {
-  AGENT_SESSION_UNATTACHED_REFUSAL_CODE,
-  isUnattachedAgentSessionReadRefusal
-} from '../../shared/agent-session/failures/structured-agent-session-read-refusal'
 
 export const AGENT_CONVERSATION_HANDLERS: Record<string, CommandHandler> = {
   'agent list': async ({ flags, client, cwd, json }) => {
@@ -75,35 +73,9 @@ export const AGENT_CONVERSATION_HANDLERS: Record<string, CommandHandler> = {
       ...(limit !== undefined ? { limit } : {})
     })
     printResult(result, json, formatAgentRead)
-  }
-}
-
-async function callAgentMethod<TResult>(client: RuntimeClient, method: string, params: unknown) {
-  return client.call<TResult>(method, params).catch((error: unknown) => {
-    if (!(error instanceof RuntimeClientError)) {
-      throw error
-    }
-    if (error.code === 'method_not_found') {
-      throw new RuntimeClientError(
-        'incompatible_runtime',
-        'This Orca host has no agent commands yet. Update Orca on that host to use agent commands.'
-      )
-    }
-    // Chat reads answer with bare wire codes; say what they mean.
-    if ([error.code, error.message].includes('structured_agent_session_unsupported')) {
-      throw new RuntimeClientError(
-        'incompatible_runtime',
-        "This Orca host can't read that chat from the CLI. Update Orca on that host, or check that it has chats turned on."
-      )
-    }
-    if (isUnattachedAgentSessionReadRefusal(error)) {
-      throw new RuntimeClientError(
-        AGENT_SESSION_UNATTACHED_REFUSAL_CODE,
-        'That chat is opening or closing right now. Try again in a moment.'
-      )
-    }
-    throw error
-  })
+  },
+  ...AGENT_PROMPT_HANDLERS,
+  ...AGENT_SEND_HANDLERS
 }
 
 function address(row: { orcaSessionId: string | null }): string {
@@ -114,7 +86,13 @@ function address(row: { orcaSessionId: string | null }): string {
 
 function formatAgentRow(row: AgentConversationRow): string {
   return [
-    `${row.repo ? `${row.repo} › ` : ''}${row.workspace} · ${row.agent ?? 'agent'} ${row.kind} · ${row.state}`,
+    `${row.repo ? `${row.repo} › ` : ''}${row.workspace} · ${row.agent ?? 'agent'} ${row.kind} · ${row.state}${
+      row.promptState === 'conversation-missing'
+        ? ' · BROKEN: saved conversation missing, cannot take a turn'
+        : row.promptState?.startsWith('blocked-')
+          ? ` · ${row.promptState}`
+          : ''
+    }`,
     `  id: ${address(row)}`,
     ...(row.title ? [`  title: ${row.title}`] : []),
     ...(row.lastAssistantMessage

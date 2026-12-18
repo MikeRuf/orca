@@ -26,6 +26,10 @@ import type { AgentSessionConversationView } from '../../../../../../shared/agen
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import { canonicalOrcaSessionId } from '../../../../orchestration/addressing/session-lineage/canonical-orca-session-id'
 import { agentHookServer } from '../../../../../agent-hooks/server/agent-hook-server'
+import {
+  claudeConversationPresence,
+  missingConversationMessage
+} from '../../../../../claude/transcripts/claude-conversation-presence'
 
 /** `address` is the named session's own spelling; the mailbox mail lands in is its identity address. */
 export type SessionRecipient = { sessionId: OrcaSessionId; address: OrcaSessionAddress }
@@ -206,6 +210,13 @@ function refuseUnreachableSessionRecipient(
           ? `Agent session ${sessionId} is a structured worker whose worker identity this host no longer has, so it can never read that mail. ${noEffect}`
           : `Agent session ${sessionId} has ended: its chat was closed. ${noEffect}`,
       unreachable: reached.reason === 'worker-identity-lost' ? 'unverifiable' : 'ended'
+    }
+  }
+  if (claudeConversationPresence(reached.session) === 'missing') {
+    return {
+      code: CODES.conversationMissing,
+      message: `${missingConversationMessage(sessionId)} ${noEffect}`,
+      unreachable: 'ended'
     }
   }
   return null
