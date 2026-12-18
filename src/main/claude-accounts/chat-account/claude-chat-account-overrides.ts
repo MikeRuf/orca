@@ -50,6 +50,11 @@ export function chosenClaudeAccountId(
   )
 }
 
+/** Every chat switched to its own Claude account, by session id. */
+export function listChatClaudeAccountIds(): Readonly<Record<string, string>> {
+  return { ...loadOverrides() }
+}
+
 export function setChatClaudeAccountId(sessionId: string, accountId: string | null): void {
   const next = { ...loadOverrides() }
   if (accountId) {

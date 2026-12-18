@@ -55,6 +55,21 @@ export const ACCOUNT_COMMAND_SPECS: CommandSpec[] = [
     ]
   },
   {
+    path: ['account', 'switch-all'],
+    summary: 'Move every Claude chat and project onto one account',
+    usage:
+      'orca account switch-all --agent claude --to <id|email|label> [--from <id|email|label|system>] [--json]',
+    allowedFlags: [...LOCAL_COMMAND_FLAGS, 'agent', 'to', 'from'],
+    notes: [
+      'For when an account runs out: selects --to, and points every project and every chat that names another account at it. Chats move on their next send, once their turn is done.',
+      'With --from, only the selection, projects and chats on that account move. The target must be saved and signed in.'
+    ],
+    examples: [
+      'orca account switch-all --agent claude --to me@second.example',
+      'orca account switch-all --agent claude --from me@first.example --to me@second.example'
+    ]
+  },
+  {
     path: ['account', 'rm'],
     aliases: [['account', 'remove']],
     destructive: true,

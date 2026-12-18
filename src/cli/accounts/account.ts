@@ -53,6 +53,7 @@ import {
   removeAgentAccount,
   selectAgentAccount
 } from './account-selection'
+import { switchAllClaudeAccounts } from './account-switch-all'
 import type { AntigravityAccountState } from '../../shared/agent-accounts/antigravity/antigravity-account-types'
 
 type AccountsListSnapshot = {
@@ -301,6 +302,10 @@ export const ACCOUNT_HANDLERS: Record<string, CommandHandler> = {
   'account select': async (ctx) => {
     rejectAccountRemoteSelectionFlags(ctx, 'orca account select')
     await selectAgentAccount(ctx)
+  },
+  'account switch-all': async (ctx) => {
+    rejectAccountRemoteSelectionFlags(ctx, 'orca account switch-all')
+    await switchAllClaudeAccounts(ctx)
   },
   'account rm': async (ctx) => {
     rejectAccountRemoteSelectionFlags(ctx, 'orca account rm')

@@ -1,6 +1,10 @@
 import { useMemo } from 'react'
 import { toast } from 'sonner'
-import { CLAUDE_SYSTEM_ACCOUNT_ID } from '../../../../shared/claude-accounts-overview'
+import {
+  CLAUDE_SYSTEM_ACCOUNT_ID,
+  type ClaudeSwitchAllResult
+} from '../../../../shared/claude-accounts-overview'
+import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { ProviderRateLimits } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import { useResetCountdownClock } from '@/components/status-bar/usage/useResetCountdownClock'
@@ -97,6 +101,33 @@ function ClaudeAccountsRoster({
     }
   }
 
+  const moveAll = async (accountId: string): Promise<string> => {
+    try {
+      const result = await callRuntimeRpc<ClaudeSwitchAllResult>(
+        target,
+        'accounts.claudeSwitchAll',
+        { accountId },
+        { timeoutMs: 30_000 }
+      )
+      await refresh()
+      if (result.status === 'refused') {
+        return result.reason === 'signedOut'
+          ? translate('components.claude-accounts.moveAllSignedOut', 'Sign this account in first.')
+          : translate(
+              'components.claude-accounts.moveAllUnknown',
+              'This account is no longer saved.'
+            )
+      }
+      return translate(
+        'components.claude-accounts.moveAllDone',
+        'Now the default, with {{projects}} more projects and {{chats}} more chats. Chats switch on their next send.',
+        { projects: String(result.projects), chats: String(result.chats) }
+      )
+    } catch (error) {
+      return getClaudeAccountErrorDescription(error)
+    }
+  }
+
   const openChat = (sessionId: string): void => {
     const chat = overview.chats.find((entry) => entry.sessionId === sessionId)
     if (!chat) {
@@ -138,6 +169,7 @@ function ClaudeAccountsRoster({
         onSetDefault={(id) => void setDefault(id)}
         onSignIn={signIn}
         onOpenChat={openChat}
+        onMoveAll={moveAll}
         onAddAccount={onAddAccount}
         onManageAccounts={onManageAccounts}
       />
