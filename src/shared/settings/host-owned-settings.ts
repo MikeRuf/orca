@@ -16,6 +16,8 @@ const HostOwnedSettingsSchema = z.object({
   nativeChatInheritShellEnvironment: z.boolean(),
   // Names are filtered when a chat starts (normalizeNativeChatShellEnvironmentVariables).
   nativeChatShellEnvironmentVariables: z.array(z.string()),
+  // JSON text, kept as typed so a bad edit stays visible in Settings; the host parses it per use.
+  nativeChatCommandChips: z.string().max(200_000),
   // Launches the host starts itself (CLI, orchestration workers); desktop launches send their own.
   agentDefaultSurface: z.enum(['chat', 'terminal']),
   // Retired with Orca's Antigravity server; still accepted so older clients' updates don't fail.
@@ -39,6 +41,7 @@ const HOST_OWNED_SETTING_FALLBACKS: HostOwnedSettings = {
   nativeChatIdleStopMinutes: DEFAULT_NATIVE_CHAT_IDLE_STOP_MINUTES,
   nativeChatInheritShellEnvironment: true,
   nativeChatShellEnvironmentVariables: [],
+  nativeChatCommandChips: '',
   agentDefaultSurface: 'terminal',
   antigravityGoogleSignIn: 'auto',
   antigravityServerAutoUpdateEnabled: true
