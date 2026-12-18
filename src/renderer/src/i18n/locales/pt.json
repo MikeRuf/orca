@@ -22396,6 +22396,8 @@
         "resolved": "Resolvido",
         "resolver": "Respondido em: {{device}}",
         "cancelledBy": "Cancelado em: {{device}}",
+        "resolverNamed": "Respondido por {{name}}",
+        "cancelledByNamed": "Dispensado por {{name}}",
         "emptyAnswer": "Resposta vazia",
         "thisComputer": "este computador",
         "computer": "o computador",
