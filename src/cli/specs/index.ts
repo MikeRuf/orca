@@ -14,6 +14,7 @@ import { COMPUTER_COMMAND_SPECS } from './computer'
 import { ENVIRONMENT_COMMAND_SPECS } from './environment'
 import { SETTINGS_COMMAND_SPECS } from './settings'
 import { MANAGED_SERVER_COMMAND_SPECS } from './managed-server'
+import { RUNTIME_SSH_ACCESS_COMMAND_SPECS } from './runtime-ssh-access'
 import { AGENT_HOOK_COMMAND_SPECS } from './agent-hooks'
 import { AGENT_LAUNCH_COMMAND_SPECS } from './agent-launch'
 import { AGENT_NOTIFY_BUSY_COMMAND_SPECS } from './agent-notify-busy'
@@ -88,6 +89,7 @@ export const COMMAND_SPECS: CommandSpec[] = [
   ...ENVIRONMENT_COMMAND_SPECS,
   ...SETTINGS_COMMAND_SPECS,
   ...MANAGED_SERVER_COMMAND_SPECS,
+  ...RUNTIME_SSH_ACCESS_COMMAND_SPECS,
   ...JIRA_COMMAND_SPECS,
   ...LINEAR_COMMAND_SPECS,
   ...VM_COMMAND_SPECS,
