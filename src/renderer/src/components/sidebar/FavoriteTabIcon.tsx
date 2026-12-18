@@ -4,6 +4,7 @@ import { joinPath } from '@/lib/path'
 import { buildWorkspaceFileContext } from '@/runtime/files/workspace-file-host-routing'
 import { readRuntimeFileContent } from '@/runtime/files/reads/runtime-file-read-client'
 import type { TabShortcut } from '@/lib/tab-shortcuts-store'
+import { RepoMark, type RepoMarkRepo } from '@/components/repo/RepoMark'
 
 // Contract documented in .orca/favorite-icons/README.md; external agents write files there.
 const ICON_DIR = '.orca/favorite-icons'
@@ -59,11 +60,35 @@ function loadIcon(worktreeId: string, worktreePath: string, slug: string): Promi
   return url
 }
 
-/** The favorite's own picture from its project, or nothing when the project has none. */
+export type FavoriteIconChoice =
+  | { kind: 'file'; url: string }
+  | { kind: 'project'; repo: RepoMarkRepo }
+  | null
+
+/**
+ * A favorite's own picture wins; without one it borrows its project's mark (the one its workspace
+ * cards show), so a favorite never sits there with no icon while its project has one.
+ */
+export function chooseFavoriteIcon(
+  url: string | null,
+  repo: RepoMarkRepo | undefined
+): FavoriteIconChoice {
+  if (url) {
+    return { kind: 'file', url }
+  }
+  return repo ? { kind: 'project', repo } : null
+}
+
+/** The favorite's own picture from its project, else its project's mark, else nothing. */
 export function FavoriteTabIcon({ shown }: { shown: TabShortcut }): React.JSX.Element | null {
   const worktreePath = useAppStore(
     (state) => state.getKnownWorktreeById(shown.worktreeId)?.path ?? ''
   )
+  // The repos entry itself: a stable reference, so this selection does not re-render each read.
+  const repo = useAppStore((state) => {
+    const repoId = state.getKnownWorktreeById(shown.worktreeId)?.repoId
+    return repoId ? state.repos.find((candidate) => candidate.id === repoId) : undefined
+  })
   const slug = favoriteIconSlug(shown.title)
   const [url, setUrl] = useState<string | null>(null)
   useEffect(() => {
@@ -89,10 +114,19 @@ export function FavoriteTabIcon({ shown }: { shown: TabShortcut }): React.JSX.El
       clearInterval(timer)
     }
   }, [shown.worktreeId, worktreePath, slug])
-  if (!url) {
+  const choice = chooseFavoriteIcon(url, repo)
+  if (!choice) {
     return null
   }
+  if (choice.kind === 'project') {
+    return <RepoMark repo={choice.repo} size="sm" className="size-3.5 self-center" />
+  }
   return (
-    <img src={url} alt="" aria-hidden className="size-3.5 shrink-0 self-center object-contain" />
+    <img
+      src={choice.url}
+      alt=""
+      aria-hidden
+      className="size-3.5 shrink-0 self-center object-contain"
+    />
   )
 }
