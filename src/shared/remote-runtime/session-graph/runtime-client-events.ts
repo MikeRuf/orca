@@ -15,6 +15,7 @@ import type { WorkspaceMetadataSet } from '../../worktree/metadata/workspace-met
 import type { SidebarInputsChangedEvent } from '../../sidebar-list/feed/sidebar-inputs-feed-contract'
 import type { BrowserClientHostRequestEvent } from '../../browser/client-hosting/browser-client-host-request-protocol'
 import type { WorkspaceCleanupRunFinishedEvent } from '../../workspace-cleanup/workspace-cleanup-run'
+import type { UiAutomationCommandEvent } from '../../ui-automation/ui-automation-protocol'
 
 export type RuntimeClientEvent =
   | {
@@ -87,6 +88,8 @@ export type RuntimeClientEvent =
   | { type: 'mcpServersChanged' }
   // Old clients drop the unknown type; the report RPC has the same run.
   | WorkspaceCleanupRunFinishedEvent
+  /** An agent asks every window showing this host to navigate or mark; each answers via ui.automation.reply. */
+  | UiAutomationCommandEvent
   | {
       type: 'linearLinkedIssueUpdated'
       worktreeId: string
