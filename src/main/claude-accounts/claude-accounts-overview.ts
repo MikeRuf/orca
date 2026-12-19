@@ -98,6 +98,7 @@ async function buildChat(
     title: record.conversationName ?? record.lastTurn?.prompt ?? '',
     working: record.lastTurn?.state === 'open',
     accountId,
+    running: record.lease.claimStatus === 'live',
     chosenAccountId: chatClaudeAccountId(record.sessionId),
     ...tokens
   }

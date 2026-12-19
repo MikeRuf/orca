@@ -28,8 +28,7 @@ import type { RuntimeStatus } from '../../shared/remote-runtime/session-graph/ru
 import type {
   ClaudeAccountSignIn,
   ClaudeRateLimitAccountsState,
-  CodexRateLimitAccountsState,
-  ManagedDataAccountsState
+  CodexRateLimitAccountsState
 } from '../../shared/agent-accounts/managed-account-types'
 import {
   type InteractiveLoginSession,
@@ -42,6 +41,7 @@ import {
   rejectOpenCodeLoginFlagsForAgent
 } from './data-account-commands'
 import {
+  type AccountsListSnapshot,
   formatAccountsBlock,
   formatAntigravityAccounts,
   formatDataAccounts
@@ -54,15 +54,7 @@ import {
   selectAgentAccount
 } from './account-selection'
 import { switchAllClaudeAccounts } from './account-switch-all'
-import type { AntigravityAccountState } from '../../shared/agent-accounts/antigravity/antigravity-account-types'
-
-type AccountsListSnapshot = {
-  opencode?: ManagedDataAccountsState
-  devin?: ManagedDataAccountsState
-  claude: ClaudeRateLimitAccountsState
-  codex: CodexRateLimitAccountsState
-  antigravity?: AntigravityAccountState
-}
+import { readReauthAccountId, warnOfChangedLogin } from './account-reauth'
 
 function addAgentNodePaths(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   const pathKey =
@@ -141,10 +133,14 @@ async function runAgentLoginInTerminal(
   })
 }
 
-async function addClaudeAccount({ client, cwd, json }: HandlerContext): Promise<void> {
+/** With `accountId`, signs a saved account in again in its own folder, which names its own host. */
+async function signInClaudeAccount(
+  { client, cwd, json }: HandlerContext,
+  accountId?: string
+): Promise<ClaudeRateLimitAccountsState> {
   const { result: signIn } = await client.call<ClaudeAccountSignIn>(
     'accounts.beginClaudeSignIn',
-    getWslAccountTarget(cwd) ?? {},
+    accountId ? { accountId } : (getWslAccountTarget(cwd) ?? {}),
     { timeoutMs: 300_000 }
   )
   const session: InteractiveLoginSession = {
@@ -189,6 +185,7 @@ async function addClaudeAccount({ client, cwd, json }: HandlerContext): Promise<
     }
   )
   printResult(result, json, (state) => formatAccountsBlock('Claude', state))
+  return result.result
 }
 
 async function addCodexAccount({ client, cwd, json }: HandlerContext): Promise<void> {
@@ -270,7 +267,13 @@ export const ACCOUNT_HANDLERS: Record<string, CommandHandler> = {
     // Check runtime support before spending an OAuth round trip.
     await assertAccountImportSupported(ctx, agent)
     await ctx.client.call('accounts.list', { refreshUsage: false })
-    await (agent === 'claude' ? addClaudeAccount(ctx) : addCodexAccount(ctx))
+    await (agent === 'claude' ? signInClaudeAccount(ctx) : addCodexAccount(ctx))
+  },
+  'account reauth': async (ctx) => {
+    rejectAccountRemoteSelectionFlags(ctx, 'orca account reauth')
+    await assertAccountImportSupported(ctx, 'claude')
+    const account = await readReauthAccountId(ctx)
+    warnOfChangedLogin(account, await signInClaudeAccount(ctx, account.id))
   },
   'account list': async (ctx) => {
     rejectAccountRemoteSelectionFlags(ctx, 'orca account list')

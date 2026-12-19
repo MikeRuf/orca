@@ -26,7 +26,8 @@ function defaultAccountId(overview: ClaudeAccountsOverview): string | null {
   )
 }
 
-/** Mirrors launch routing: the receipt wins, then a signed-in project account, then the default. */
+/** Mirrors launch routing: a running agent's receipt wins, then a signed-in project account, then
+ *  the default. With no agent running, the receipt is only where the chat last ran. */
 export function resolveClaudeChatAccountId(
   overview: ClaudeAccountsOverview,
   projects: readonly ProjectAccounts[],
@@ -34,7 +35,7 @@ export function resolveClaudeChatAccountId(
   sessionId: string | null
 ): string | null {
   const chat = overview.chats.find((entry) => entry.sessionId === sessionId)
-  const launched = chat?.chosenAccountId ?? chat?.accountId
+  const launched = chat?.chosenAccountId ?? (chat?.running === false ? null : chat?.accountId)
   if (launched) {
     return launched
   }
@@ -105,7 +106,9 @@ export function buildClaudeAccountUsage(
   return overview.accounts.map((account) => {
     const chats = overview.chats.filter(
       (chat) =>
-        resolveClaudeChatAccountId(overview, projects, chat.workspaceId, chat.sessionId) ===
+        // Its use belongs to the account it ran on, wherever its next turn goes.
+        (chat.accountId ??
+          resolveClaudeChatAccountId(overview, projects, chat.workspaceId, chat.sessionId)) ===
         account.id
     )
     const sessionUsed = account.limits?.session?.usedPercent ?? null

@@ -40,7 +40,14 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
   },
   {
     name: 'account',
-    keys: ['account add', 'account list', 'account select', 'account switch-all', 'account rm'],
+    keys: [
+      'account add',
+      'account reauth',
+      'account list',
+      'account select',
+      'account switch-all',
+      'account rm'
+    ],
     load: async () => (await import('../accounts/account.js')).ACCOUNT_HANDLERS
   },
   AUTH_HANDLER_GROUP,

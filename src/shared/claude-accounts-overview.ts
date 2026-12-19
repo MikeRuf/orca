@@ -21,6 +21,8 @@ export type ClaudeOverviewChat = {
   working: boolean
   /** Null until a launch recorded its account. */
   accountId: string | null
+  /** Whether its agent runs now, so `accountId` is the account in use; absent on older hosts. */
+  running?: boolean
   /** The account this chat was switched to; its next start runs there. */
   chosenAccountId?: string | null
   sessionTokens: number

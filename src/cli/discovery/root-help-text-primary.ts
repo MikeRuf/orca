@@ -25,6 +25,7 @@ export const ROOT_HELP_TEXT_PRIMARY = [
   '',
   'Accounts:',
   '  account add               Add a managed agent account on this Orca host',
+  '  account reauth            Sign a saved Claude account in again, keeping its entry',
   '  account list              List managed agent accounts on this Orca host',
   '  account select            Select the account new agent launches use',
   '  account switch-all        Move every Claude chat and project onto one account',

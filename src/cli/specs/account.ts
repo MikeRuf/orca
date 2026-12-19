@@ -28,6 +28,17 @@ export const ACCOUNT_COMMAND_SPECS: CommandSpec[] = [
     ]
   },
   {
+    path: ['account', 'reauth'],
+    summary: 'Sign a saved Claude account in again, keeping its entry',
+    usage: 'orca account reauth --agent claude --account <id|email|label> [--json]',
+    allowedFlags: [...LOCAL_COMMAND_FLAGS, 'agent', 'account'],
+    notes: [
+      'For an account that was signed out or whose login expired. Runs `claude auth login` in this terminal against that account, so its id, selection, projects and chats stay as they are.',
+      'Sign in as the same account: the browser offers whichever one it is signed in to. Stopping before the sign-in finishes changes nothing.'
+    ],
+    examples: ['orca account reauth --agent claude --account me@work.example']
+  },
+  {
     path: ['account', 'list'],
     summary: 'List managed agent accounts on this Orca host',
     usage: 'orca account list [--agent claude|codex|opencode|devin|antigravity] [--json]',
