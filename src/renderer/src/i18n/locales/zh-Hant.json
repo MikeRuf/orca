@@ -21303,6 +21303,8 @@
         "resolved": "已解決",
         "resolver": "已在 {{device}} 回答",
         "cancelledBy": "已在 {{device}} 取消",
+        "resolverNamed": "由 {{name}} 回答",
+        "cancelledByNamed": "由 {{name}} 關閉",
         "thisComputer": "這部電腦",
         "computer": "電腦",
         "otherDevice": "其他裝置"
