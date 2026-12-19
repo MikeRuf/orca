@@ -12,6 +12,7 @@ export const AGENT_CONVERSATION_COMMAND_SPECS: CommandSpec[] = [
       'A chat keeps its ID across /clear; a terminal agent gets a new one when /clear starts a new conversation.',
       '--state keeps agents in one state: working, blocked, waiting or done.',
       'Each agent also has a `promptState`, which says whether it can take work: `working`, `idle`, `blocked-on-question` (an open question dialog), `blocked-on-permission` (a permission prompt) or `conversation-missing` (its saved conversation is gone from disk, so it can never take a turn and sends to it are refused). A blocked agent holds whatever is sent to it until someone answers; see `orca agent prompts`.',
+      'A chat whose latest turn its provider refused or cut at a usage limit also has `usageLimit`: the `window` (session, weekly, weeklyModel or credits) and `resetsAt` in epoch ms. `orca agent read` shows the same limit where it happened.',
       'To see which agent CLIs are installed and can be launched, use `orca agent installed`.',
       'Agents on other hosts are not listed here; the output names those hosts and the `--environment` that lists them.',
       'A finished terminal agent stays listed as done while asleep, even after Orca restarts, unless it was reopened and slept again before doing anything new. An agent put to sleep mid-turn is not listed. After reopening, a terminal agent reappears only once it reports to Orca (for Codex, on its next turn). `orca agent read <id>` still reads it, except a sleeping WSL agent on Windows.'
@@ -117,6 +118,7 @@ export const AGENT_CONVERSATION_COMMAND_SPECS: CommandSpec[] = [
     notes: [
       "The message arrives as the person's own relayed words, so it starts a turn even in a chat that is idle or whose last turn failed. Mail from `orchestration send` waits behind a failed turn; this is how to wake that chat, and its held mail is delivered with the turn.",
       'A chat that is working, or held by an open prompt, queues the message until that turn ends. The result says `sent` or `queued`.',
+      'When the provider refuses the turn at a usage limit, the command fails with `agent_usage_limit` and names the limit and its reset. The message stays in the chat, so do not send it again: move the chat to another account, or continue it after the reset.',
       'The text the agent reads starts with a line naming the command and the sender: the calling chat by its name, or --by. An agent cannot send to its own chat.',
       'Use it when the person or your coordinator asked you to speak for them. For agent-to-agent mail, use `orca orchestration send`.',
       'Chats only; a terminal agent takes `orca terminal send`. Works across paired hosts with `--environment`.'

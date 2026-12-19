@@ -139,6 +139,7 @@ export async function forkAgentChat(
     throughItemId: cut.itemId,
     turnsBack,
     cutAfter: cut.text,
-    ...(prompt ? { prompt: prompt.delivery } : {})
+    ...(prompt ? { prompt: prompt.delivery } : {}),
+    ...(prompt?.usageLimit ? { usageLimit: prompt.usageLimit } : {})
   }
 }

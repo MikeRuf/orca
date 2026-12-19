@@ -1,3 +1,5 @@
+import type { AgentSessionUsageLimit } from '../agent-session/failures/agent-session-usage-limit'
+
 /** `orca agent send` and `orca agent fork`: the shapes the CLI and the host share. */
 
 /** Room for a brief; longer text belongs in a file the message points at. */
@@ -31,6 +33,8 @@ export type AgentForkResult = {
   cutAfter: string
   /** Present when `--prompt` was given: what became of it in the new chat. */
   prompt?: AgentSendDelivery
+  /** The provider refused the prompt's turn at this limit. */
+  usageLimit?: AgentSessionUsageLimit
 }
 
 export type AgentCloseResult = {

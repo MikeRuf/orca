@@ -1,4 +1,6 @@
 import { AGENT_CONVERSATION_REFUSAL_CODES as CODES } from '../../../shared/agent-conversations/agent-conversation-contracts'
+import type { AgentSessionUsageLimit } from '../../../shared/agent-session/failures/agent-session-usage-limit'
+import { agentUsageLimitWords } from '../../../shared/agent-conversations/agent-usage-limit-words'
 import {
   agentCliMessageText,
   type AgentSendDelivery,
@@ -17,6 +19,7 @@ import {
   type AgentCliCaller
 } from './agent-conversation-chat-access'
 import { AgentConversationRefusal } from './agent-conversation-refusal'
+import { watchUsageLimitRefusal } from './agent-conversation-usage-limit'
 import {
   claudeConversationPresence,
   missingConversationMessage
@@ -39,6 +42,27 @@ export async function deliverAgentCliMessage(
     host: StructuredAgentSessionHost
     fence: number
   },
+  who: AgentCliCaller,
+  command: 'send' | 'fork',
+  text: string
+): Promise<{
+  delivery: AgentSendDelivery
+  clientMessageId: string
+  usageLimit?: AgentSessionUsageLimit
+}> {
+  const watch = await watchUsageLimitRefusal(chat.host, chat.sessionId)
+  try {
+    const sent = await deliverTurn(ctx, chat, who, command, text)
+    const usageLimit = sent.delivery === 'sent' ? await watch.refusal() : null
+    return { ...sent, ...(usageLimit ? { usageLimit } : {}) }
+  } finally {
+    watch.stop()
+  }
+}
+
+async function deliverTurn(
+  ctx: RpcContext,
+  chat: Parameters<typeof deliverAgentCliMessage>[1],
   who: AgentCliCaller,
   command: 'send' | 'fork',
   text: string
@@ -96,12 +120,18 @@ export async function sendAgentMessage(
       `${missingConversationMessage(chat.orcaSessionId)} Nothing was sent.`
     )
   }
-  const sent = await deliverAgentCliMessage(
+  const { usageLimit, ...sent } = await deliverAgentCliMessage(
     ctx,
     { ...chat, fence: agentChatFence(chat) },
     who,
     'send',
     request.message
   )
+  if (usageLimit) {
+    throw new AgentConversationRefusal(
+      CODES.usageLimit,
+      `${agentUsageLimitWords(usageLimit, running?.provider ?? null)} Agent ${chat.orcaSessionId} has the message in its chat, but the turn was refused, so nothing is working on it. Switch the chat's account, or continue it after the reset.`
+    )
+  }
   return { orcaSessionId: chat.orcaSessionId, sentBy: who.name, ...sent }
 }

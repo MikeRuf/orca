@@ -16,6 +16,7 @@ import {
   type AgentForkResult,
   type AgentSendResult
 } from '../../shared/agent-conversations/agent-send-contracts'
+import { agentUsageLimitWords } from '../../shared/agent-conversations/agent-usage-limit-words'
 import { callAgentMethod } from './agent-method-call'
 
 type Flags = Parameters<typeof getOptionalStringFlag>[0]
@@ -139,7 +140,13 @@ export function formatAgentFork(result: AgentForkResult): string {
     `New chat: ${result.orcaSessionId}${result.name ? ` (${result.name})` : ''}${result.focused ? ', focused' : ', in a tab beside the original'}`,
     `Copied through ${result.turnsBack === 0 ? 'its newest finished turn' : `the finished turn ${result.turnsBack} back`}, which ends: ${result.cutAfter || '(no text)'}`,
     ...(result.prompt
-      ? [`Prompt ${result.prompt}.`]
+      ? [
+          `Prompt ${result.prompt}.${
+            result.usageLimit
+              ? ` Its turn was refused: ${agentUsageLimitWords(result.usageLimit, null)}`
+              : ''
+          }`
+        ]
       : ['It waits at rest. Start it with `orca agent send`.'])
   ].join('\n')
 }

@@ -17,10 +17,12 @@ import type {
 } from '../../../../../shared/agent-conversations/agent-conversation-contracts'
 import {
   agentConversationPlaces,
+  agentRowChatSessionId,
   projectAgentConversationList,
   type AgentOpenPromptReader
 } from '../../../agent-conversations/agent-conversation-list'
 import { resolveAgentConversation } from '../../../agent-conversations/agent-conversation-address'
+import { readChatUsageLimits } from '../../../agent-conversations/agent-conversation-usage-limit'
 import { readAgentConversation } from '../../../agent-conversations/agent-conversation-read'
 import {
   answerAgentPrompt,
@@ -43,7 +45,8 @@ import type {
 import { getStructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import {
   conversationRecordReader,
-  readAgentSessionRecordStore
+  readAgentSessionRecordStore,
+  resolveLineageRunningSession
 } from '../../../orchestration/addressing/session-lineage/structured-session-lineage'
 import { claudeConversationPresence } from '../../../../claude/transcripts/claude-conversation-presence'
 
@@ -84,6 +87,12 @@ export const AGENT_CONVERSATION_METHODS = [
           .openAgentSessionRecordStore()
           .then(conversationRecordReader)
           .catch(() => null))
+      const limits = await readChatUsageLimits(
+        getStructuredAgentSessionHost(),
+        ps.worktrees
+          .flatMap(({ agents }) => agents.map((row) => agentRowChatSessionId(row.paneKey)))
+          .map((sessionId) => (sessionId === null ? null : store?.getRecord(sessionId)))
+      )
       return projectAgentConversationList(
         ps,
         params,
@@ -92,7 +101,8 @@ export const AGENT_CONVERSATION_METHODS = [
         (sessionId) => {
           const record = store?.getRecord(sessionId)
           return record ? claudeConversationPresence(record) === 'missing' : false
-        }
+        },
+        (sessionId) => limits.get(sessionId)
       )
     }
   }),
@@ -102,10 +112,19 @@ export const AGENT_CONVERSATION_METHODS = [
     params: AgentShowParams,
     handler: async (params, { runtime }): Promise<AgentShowResult> => {
       const resolved = await resolveAgentConversation(runtime, params.id)
+      const running =
+        resolved.kind === 'chat'
+          ? resolveLineageRunningSession(resolved.store, resolved.record.sessionId)
+          : null
+      const limits = await readChatUsageLimits(getStructuredAgentSessionHost(), [
+        resolved.kind === 'chat' && running?.kind === 'here'
+          ? resolved.store.getRecord(running.sessionId)
+          : null
+      ])
       return {
         orcaSessionId: resolved.orcaSessionId,
         kind: resolved.kind,
-        places: await agentConversationPlaces(runtime, resolved)
+        places: await agentConversationPlaces(runtime, resolved, (id) => limits.get(id))
       }
     }
   }),

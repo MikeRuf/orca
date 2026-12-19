@@ -21,6 +21,7 @@ import {
   type AgentReadTool,
   type AgentShowResult
 } from '../../shared/agent-conversations/agent-conversation-contracts'
+import { agentUsageLimitWords } from '../../shared/agent-conversations/agent-usage-limit-words'
 import { AGENT_PROMPT_HANDLERS } from './agent-prompts'
 import { AGENT_SEND_HANDLERS } from './agent-send'
 import { callAgentMethod } from './agent-method-call'
@@ -95,6 +96,9 @@ function formatAgentRow(row: AgentConversationRow): string {
     }`,
     `  id: ${address(row)}`,
     ...(row.title ? [`  title: ${row.title}`] : []),
+    ...(row.usageLimit
+      ? [`  LIMIT: last turn stopped. ${agentUsageLimitWords(row.usageLimit, row.agent)}`]
+      : []),
     ...(row.lastAssistantMessage
       ? [`  last reply: ${row.lastAssistantMessage.replace(/\s+/g, ' ').slice(0, 200)}`]
       : [])
@@ -134,8 +138,8 @@ function formatTool(tool: AgentReadTool): string {
 function formatAgentRead(result: AgentReadResult): string {
   const lines = result.entries.map((entry) =>
     entry.shortened
-      ? `${formatEntry(entry)}\n[shortened to fit; open it in Orca to see it whole]`
-      : formatEntry(entry)
+      ? `${formatEntry(entry, result.agent)}\n[shortened to fit; open it in Orca to see it whole]`
+      : formatEntry(entry, result.agent)
   )
   if (result.limited) {
     lines.push('[Some conversation content was omitted or shortened; open it in Orca to see more.]')
@@ -148,7 +152,7 @@ function formatAgentRead(result: AgentReadResult): string {
   return lines.join('\n')
 }
 
-function formatEntry(entry: AgentReadEntry): string {
+function formatEntry(entry: AgentReadEntry, agent: string | null): string {
   if (entry.kind === 'message') {
     return [
       ...(entry.text ? [`${entry.role}: ${entry.text}`] : []),
@@ -156,7 +160,9 @@ function formatEntry(entry: AgentReadEntry): string {
     ].join('\n')
   }
   if (entry.kind === 'error') {
-    return `[error] ${entry.text}`
+    return entry.usageLimit
+      ? `[limit] ${agentUsageLimitWords(entry.usageLimit, agent)}`
+      : `[error] ${entry.text}`
   }
   if (entry.kind === 'tool') {
     return formatTool(entry)
