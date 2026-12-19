@@ -217,6 +217,12 @@ export const UnsubscribeParams = lazyZodSchema(() =>
 /** Read-only owner classification retained for restart safety; mutation handoff is separate. */
 export const HandoffStatusParams = lazyZodSchema(() => z.object({ sessionId: SessionId }).strict())
 
+export const ProcessesParams = lazyZodSchema(() => z.object({ sessionId: SessionId }).strict())
+
+export const StopProcessParams = lazyZodSchema(() =>
+  z.object({ sessionId: SessionId, pid: z.number().int().positive() }).strict()
+)
+
 export const RewindParams = lazyZodSchema(() =>
   z
     .object({
