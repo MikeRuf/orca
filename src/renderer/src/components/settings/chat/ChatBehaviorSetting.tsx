@@ -11,6 +11,7 @@ import { useAppStore } from '../../../store/index'
 import { ChatPermissionSetting } from './ChatPermissionSetting'
 import { NativeChatShellEnvironmentSetting } from './NativeChatShellEnvironmentSetting'
 import { NativeChatIdleStopSetting } from './NativeChatIdleStopSetting'
+import { NativeChatCommandChipsSetting } from './NativeChatCommandChipsSetting'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { nativeChatQueueFollowUps } from '../../../../../shared/native-chat/input/composer/native-chat-follow-up-behavior'
 import {
@@ -67,7 +68,8 @@ export function ChatBehaviorSetting({
     entries.linkPreviews,
     entries.composerSpellcheck,
     entries.promptSuggestions,
-    entries.shellEnvironment
+    entries.shellEnvironment,
+    entries.commandChips
   ]
   if (!forceVisible && !matchesSettingsSearch(query, rows)) {
     return null
@@ -235,6 +237,20 @@ export function ChatBehaviorSetting({
           settings={settings}
           updateSettings={updateSettings}
           hostScope={hostScope}
+        />
+      </SearchableSetting>
+      <SearchableSetting
+        {...entries.commandChips}
+        id={entries.commandChips.targetSectionId}
+        forceVisible={forceVisible}
+        className="max-w-none"
+      >
+        <NativeChatCommandChipsSetting
+          settings={settings}
+          updateSettings={updateSettings}
+          hostScope={hostScope}
+          title={entries.commandChips.title}
+          description={entries.commandChips.description}
         />
       </SearchableSetting>
     </SettingsGroup>
