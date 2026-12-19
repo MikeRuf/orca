@@ -1,4 +1,5 @@
 import { app, type BrowserWindow } from 'electron'
+import { describeDevBuild, withDevBuildVersion } from '../../../shared/dev-build-label'
 import { relaunchApp } from '../quit/app-relaunch'
 import { destroySystemTray } from '../../tray/system-tray'
 import { applyGpuFallbackCommandLineSwitches } from './gpu-fallback-switches'
@@ -40,10 +41,15 @@ export function createGpuCrashDiagnosticsRecorder(): GpuCrashDiagnosticsRecorder
 }
 
 export function updateGpuAccelerationAboutPanel(): void {
+  const devBuild = describeDevBuild(
+    typeof ORCA_DEV_RELEASE_REF === 'string' ? ORCA_DEV_RELEASE_REF : null,
+    typeof ORCA_BUILD_TIME === 'string' ? ORCA_BUILD_TIME : ''
+  )
   app.setAboutPanelOptions(
     createGpuAccelerationAboutPanelOptions({
       appName: app.name,
-      appVersion: app.getVersion(),
+      appVersion: withDevBuildVersion(app.getVersion(), devBuild),
+      buildNote: devBuild?.note,
       platform: process.platform,
       gpuFallbackActive: state.gpuFallbackActiveThisLaunch,
       gpuFeatureStatus: state.gpuFeatureStatus
