@@ -28,6 +28,17 @@ export const ACCOUNT_COMMAND_SPECS: CommandSpec[] = [
     ]
   },
   {
+    path: ['account', 'reauth'],
+    summary: 'Sign a saved Claude account in again, keeping its entry',
+    usage: 'orca account reauth --agent claude --account <id|email|label> [--json]',
+    allowedFlags: [...LOCAL_COMMAND_FLAGS, 'agent', 'account'],
+    notes: [
+      'For an account that was signed out or whose login expired. Runs `claude auth login` in this terminal against that account, so its id, selection, projects and chats stay as they are.',
+      'Sign in as the same account: the browser offers whichever one it is signed in to. Stopping before the sign-in finishes changes nothing.'
+    ],
+    examples: ['orca account reauth --agent claude --account me@work.example']
+  },
+  {
     path: ['account', 'list'],
     summary: 'List managed agent accounts on this Orca host',
     usage: 'orca account list [--agent claude|codex|opencode|devin|antigravity] [--json]',
@@ -52,6 +63,21 @@ export const ACCOUNT_COMMAND_SPECS: CommandSpec[] = [
       'orca account select --agent claude --account me@work.example',
       'orca account select --agent codex --account system',
       'orca account select --agent antigravity --account me@gmail.example'
+    ]
+  },
+  {
+    path: ['account', 'switch-all'],
+    summary: 'Move every Claude chat and project onto one account',
+    usage:
+      'orca account switch-all --agent claude --to <id|email|label> [--from <id|email|label|system>] [--json]',
+    allowedFlags: [...LOCAL_COMMAND_FLAGS, 'agent', 'to', 'from'],
+    notes: [
+      'For when an account runs out: selects --to, and points every project and every chat that names another account at it. Chats move on their next send, once their turn is done.',
+      'With --from, only the selection, projects and chats on that account move. The target must be saved and signed in.'
+    ],
+    examples: [
+      'orca account switch-all --agent claude --to me@second.example',
+      'orca account switch-all --agent claude --from me@first.example --to me@second.example'
     ]
   },
   {

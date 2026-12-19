@@ -1,5 +1,14 @@
 import { useState } from 'react'
-import { Check, ChevronRight, Loader2, Plus, RefreshCw, Settings } from 'lucide-react'
+import { CLAUDE_SYSTEM_ACCOUNT_ID } from '../../../../shared/claude-accounts-overview'
+import {
+  ArrowRightLeft,
+  Check,
+  ChevronRight,
+  Loader2,
+  Plus,
+  RefreshCw,
+  Settings
+} from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { translate } from '@/i18n/i18n'
@@ -33,15 +42,59 @@ function ChatRow({
   )
 }
 
+/** Moves every chat and project here; its result shows beside the button that asked for it. */
+function MoveAllHere({
+  account,
+  onMoveAll
+}: {
+  account: ClaudeAccountUsage
+  onMoveAll: (accountId: string) => Promise<string>
+}): React.JSX.Element | null {
+  const [busy, setBusy] = useState(false)
+  const [result, setResult] = useState<string | null>(null)
+  if (account.signedOut || account.id === CLAUDE_SYSTEM_ACCOUNT_ID) {
+    return null
+  }
+  return (
+    <div className="flex items-center gap-2">
+      <Button
+        type="button"
+        variant="outline"
+        size="xs"
+        disabled={busy}
+        className="shrink-0"
+        onClick={() => {
+          setBusy(true)
+          setResult(null)
+          void onMoveAll(account.id)
+            .then(setResult)
+            .finally(() => setBusy(false))
+        }}
+      >
+        {busy ? <Loader2 className="animate-spin" /> : <ArrowRightLeft />}
+        {translate('components.claude-accounts.moveAllHere', 'Move every chat here')}
+      </Button>
+      {result ? (
+        <span role="status" className="min-w-0 text-xs text-muted-foreground">
+          {result}
+        </span>
+      ) : null}
+    </div>
+  )
+}
+
 function AccountRowDetails({
   account,
-  onOpenChat
+  onOpenChat,
+  onMoveAll
 }: {
   account: ClaudeAccountUsage
   onOpenChat: (chatId: string) => void
+  onMoveAll: (accountId: string) => Promise<string>
 }): React.JSX.Element {
   return (
     <div className="mt-2 space-y-2 pl-6">
+      <MoveAllHere account={account} onMoveAll={onMoveAll} />
       <div className="text-xs">
         <span className="text-muted-foreground">
           {translate('components.claude-accounts.projects', 'Projects')}:{' '}
@@ -88,13 +141,15 @@ function AccountRow({
   defaultOpen,
   onSetDefault,
   onSignIn,
-  onOpenChat
+  onOpenChat,
+  onMoveAll
 }: {
   account: ClaudeAccountUsage
   defaultOpen: boolean
   onSetDefault: (accountId: string) => void
   onSignIn: (accountId: string) => void
   onOpenChat: (chatId: string) => void
+  onMoveAll: (accountId: string) => Promise<string>
 }): React.JSX.Element {
   const [open, setOpen] = useState(defaultOpen)
   const working = account.chats.filter((chat) => chat.working).length
@@ -177,7 +232,7 @@ function AccountRow({
           </div>
         ) : null}
         <CollapsibleContent>
-          <AccountRowDetails account={account} onOpenChat={onOpenChat} />
+          <AccountRowDetails account={account} onOpenChat={onOpenChat} onMoveAll={onMoveAll} />
         </CollapsibleContent>
       </Collapsible>
     </div>
@@ -195,6 +250,7 @@ export function ClaudeAccountsPanel({
   onSetDefault,
   onSignIn,
   onOpenChat,
+  onMoveAll,
   onAddAccount,
   onManageAccounts
 }: {
@@ -209,6 +265,8 @@ export function ClaudeAccountsPanel({
   onSetDefault: (accountId: string) => void
   onSignIn: (accountId: string) => void
   onOpenChat: (chatId: string) => void
+  /** Resolves to the line shown beside the button. */
+  onMoveAll: (accountId: string) => Promise<string>
   onAddAccount: () => void
   onManageAccounts: () => void
 }): React.JSX.Element {
@@ -247,6 +305,7 @@ export function ClaudeAccountsPanel({
             onSetDefault={onSetDefault}
             onSignIn={onSignIn}
             onOpenChat={onOpenChat}
+            onMoveAll={onMoveAll}
           />
         ))}
       </div>

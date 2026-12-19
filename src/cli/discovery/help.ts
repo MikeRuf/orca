@@ -207,6 +207,12 @@ function formatCommandFlagHelp(flag: string, commandPath: string[]): string {
   if (command.startsWith('account ') && flag === 'agent') {
     return '--agent <id>           Account provider: claude, codex, opencode, devin, or antigravity'
   }
+  if (command === 'account switch-all' && flag === 'to') {
+    return '--to <account>         Account to move onto: id, email or label from `orca account list`'
+  }
+  if (command === 'account switch-all' && flag === 'from') {
+    return '--from <account>       Move only what is on this account (`system` for the Claude login itself)'
+  }
   if (command === 'chat rename' && flag === 'session') {
     return '--session <id>        Chat session id (defaults to the chat this runs in)'
   }
