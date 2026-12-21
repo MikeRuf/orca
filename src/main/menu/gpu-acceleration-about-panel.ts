@@ -39,14 +39,20 @@ export function createGpuAccelerationAboutPanelOptions({
   appVersion,
   platform,
   gpuFallbackActive,
-  gpuFeatureStatus
-}: GpuAccelerationAboutPanelOptions): Electron.AboutPanelOptionsOptions {
+  gpuFeatureStatus,
+  buildNote
+}: GpuAccelerationAboutPanelOptions & {
+  /** A fork or branch build's own line (dev-build-label.ts); absent for official builds. */
+  buildNote?: string | null
+}): Electron.AboutPanelOptionsOptions {
   const status = translateMain('native.about.gpu.summary', 'GPU acceleration: {{status}}', {
     status: describeGpuAcceleration(gpuFeatureStatus, gpuFallbackActive)
   })
   return {
     applicationName: appName,
     applicationVersion: appVersion,
-    ...(platform === 'linux' ? { copyright: status } : { credits: status })
+    ...(platform === 'linux'
+      ? { copyright: [buildNote, status].filter(Boolean).join('\n') }
+      : { credits: [buildNote, status].filter(Boolean).join('\n\n') })
   }
 }
