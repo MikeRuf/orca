@@ -21797,6 +21797,8 @@
         "noMatchingChats": "No matching chats",
         "noOtherChats": "No other chats",
         "retryChats": "Retry",
+        "permissionStopsBackgroundTasks": "Background tasks are running. Your next message will stop them.",
+        "permissionChangeStopsBackgroundTasks": "Background tasks are running. If you change the mode, your next message will stop them.",
         "permissionAppliesNextMessage": "{{saved}} applies to your next message; currently using {{active}}",
         "modelAndEffortValue": "{{model}} · {{effort}}",
         "modelAndEffort": "Model and effort",

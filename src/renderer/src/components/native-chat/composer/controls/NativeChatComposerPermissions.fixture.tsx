@@ -361,3 +361,29 @@ export const settingsPicker = defineFixture({
     }
   }
 })
+
+/** The open menu while background work runs: before a pick, and with a pick waiting to apply. */
+const stopsBackgroundWork = (activeValue?: string) =>
+  defineFixture({
+    width: 360,
+    render: () => (
+      <div className="flex h-96 items-end">
+        <NativeChatPermissionModePicker
+          current={activeValue ? 'ask' : 'full-access'}
+          {...(activeValue ? { activeValue } : {})}
+          stopsBackgroundWork
+          appearance="icon"
+          modes={['ask', 'accept-edits', 'auto', 'full-access']}
+          onSelect={noop}
+        />
+      </div>
+    ),
+    interact: async (frame) => {
+      const pill = frame.querySelector<HTMLButtonElement>('button')!
+      pill.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
+      await paint()
+      await paint()
+    }
+  })
+export const stopsBackgroundWorkBeforePick = stopsBackgroundWork()
+export const stopsBackgroundWorkAfterPick = stopsBackgroundWork('full-access')

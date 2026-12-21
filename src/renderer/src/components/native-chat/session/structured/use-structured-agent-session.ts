@@ -1,3 +1,4 @@
+import { structuredSessionBackgroundWorkRunning } from '../../../../../../shared/agent-session/view/structured-session-background-tasks-view'
 import { useQueuedMessageEditTransport } from '../../queue/editing/use-queued-message-edit-transport'
 import { useNativeChatViewGuardRef } from '../../pane/ownership/native-chat-view-memory'
 import type { StructuredAgentSessionViewArgs } from './structured-agent-session-view-contract'
@@ -117,6 +118,7 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
     ...(args.hostOptionStamp ? { hostOptionStamp: args.hostOptionStamp } : {}),
     fence: state.fence,
     turnId: transportState.turnId,
+    backgroundWorkRunning: structuredSessionBackgroundWorkRunning(transportState.backgroundTasks),
     hasTurn: transportState.latestTurn != null || transportState.submissions.length > 0,
     unloadedTurnRevisions: state.unloadedTurnRevisions,
     mutate,

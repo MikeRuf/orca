@@ -21725,6 +21725,8 @@
         "imageUnavailable": "Önizleme kullanılamıyor",
         "exitPlanMode": "Plan modundan çık",
         "moreControls": "Diğer sohbet kontrolleri",
+        "permissionStopsBackgroundTasks": "Arka plan görevleri çalışıyor. Sonraki mesajınız onları durduracak.",
+        "permissionChangeStopsBackgroundTasks": "Arka plan görevleri çalışıyor. Modu değiştirirseniz sonraki mesajınız onları durduracak.",
         "permissionAppliesNextMessage": "{{saved}} sonraki mesajınızda geçerli olur; şu anda {{active}} kullanılıyor",
         "bots": "Botlar",
         "noBots": "Bot yok",

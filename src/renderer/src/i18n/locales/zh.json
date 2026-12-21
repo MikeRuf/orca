@@ -20508,6 +20508,8 @@
         "noMatchingChats": "没有匹配的聊天",
         "noOtherChats": "没有其他聊天",
         "retryChats": "重试",
+        "permissionStopsBackgroundTasks": "后台任务正在运行。你的下一条消息将停止这些任务。",
+        "permissionChangeStopsBackgroundTasks": "后台任务正在运行。如果更改模式，你的下一条消息将停止这些任务。",
         "permissionAppliesNextMessage": "{{saved}} 从下一条消息起生效；当前使用 {{active}}",
         "modelAndEffortValue": "{{model}} · {{effort}}",
         "modelAndEffort": "模型和推理强度",

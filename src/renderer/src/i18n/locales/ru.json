@@ -22365,6 +22365,8 @@
         "recent": "Недавние",
         "exitPlanMode": "Выйти из режима планирования",
         "moreControls": "Другие элементы управления чатом",
+        "permissionStopsBackgroundTasks": "Выполняются фоновые задачи. Следующее сообщение остановит их.",
+        "permissionChangeStopsBackgroundTasks": "Выполняются фоновые задачи. Если изменить режим, следующее сообщение остановит их.",
         "permissionAppliesNextMessage": "{{saved}} применяется со следующего сообщения; сейчас используется: {{active}}",
         "modelAndEffortValue": "{{model}} · {{effort}}",
         "modelAndEffort": "Модель и усилие",

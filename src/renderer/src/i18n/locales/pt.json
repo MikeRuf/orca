@@ -22576,6 +22576,8 @@
         "recent": "Recentes",
         "exitPlanMode": "Sair do modo de planejamento",
         "moreControls": "Mais controles do chat",
+        "permissionStopsBackgroundTasks": "Há tarefas em segundo plano em execução. Sua próxima mensagem as interromperá.",
+        "permissionChangeStopsBackgroundTasks": "Há tarefas em segundo plano em execução. Se você mudar o modo, sua próxima mensagem as interromperá.",
         "permissionAppliesNextMessage": "{{saved}} vale para a próxima mensagem; usando {{active}} no momento",
         "modelAndEffortValue": "{{model}} · {{effort}}",
         "modelAndEffort": "Modelo e esforço",

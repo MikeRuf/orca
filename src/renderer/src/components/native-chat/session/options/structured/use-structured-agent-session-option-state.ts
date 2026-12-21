@@ -49,6 +49,7 @@ export function useStructuredAgentSessionOptionState(args: {
   hostOptionStamp: string
   readsBeforeStart: boolean
   turnId: string | null
+  backgroundWorkRunning?: boolean
   unloadedTurnRevisions: number | undefined
 }) {
   const {
@@ -65,8 +66,14 @@ export function useStructuredAgentSessionOptionState(args: {
     target,
     worktree
   } = args
-  const { permissionReport, launchPermissionMode, runningPermissionMode, observation } =
-    useStructuredAgentSessionPermissionStatus(sessionId, target, fence)
+  const {
+    permissionReport,
+    launchPermissionMode,
+    runningPermissionMode,
+    permissionPickReplacesAgent,
+    observation
+  } = useStructuredAgentSessionPermissionStatus(sessionId, target, fence)
+  const backgroundWorkRunning = args.backgroundWorkRunning === true
   const [reader] = useState(() =>
     createStructuredAgentSessionOptionsReadOwner(
       firstFrameOptionState(agent, target, {
@@ -228,6 +235,8 @@ export function useStructuredAgentSessionOptionState(args: {
       ),
       ...(launchPermissionMode === undefined ? {} : { launchPermissionMode }),
       ...(runningPermissionMode === undefined ? {} : { runningPermissionMode }),
+      ...(permissionPickReplacesAgent ? { permissionPickReplacesAgent } : {}),
+      backgroundWorkRunning,
       permissionOwnSupported
     }),
     [
@@ -237,6 +246,8 @@ export function useStructuredAgentSessionOptionState(args: {
       permissionReport,
       launchPermissionMode,
       runningPermissionMode,
+      permissionPickReplacesAgent,
+      backgroundWorkRunning,
       fence,
       permissionOwnSupported
     ]

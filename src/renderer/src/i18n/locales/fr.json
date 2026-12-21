@@ -21462,6 +21462,8 @@
         "sessionAttachmentsStarting": "Le chat de {{agent}} est encore en cours d’ouverture. Attendez qu’il soit ouvert, puis joignez à nouveau les fichiers.",
         "moreControls": "Plus de commandes de conversation",
         "exitPlanMode": "Quitter le mode plan",
+        "permissionStopsBackgroundTasks": "Des tâches en arrière-plan sont en cours. Votre prochain message les arrêtera.",
+        "permissionChangeStopsBackgroundTasks": "Des tâches en arrière-plan sont en cours. Si vous changez de mode, votre prochain message les arrêtera.",
         "permissionAppliesNextMessage": "{{saved}} s’applique à votre prochain message ; réglage utilisé actuellement : {{active}}",
         "modelAndEffortValue": "{{model}} · {{effort}}",
         "modelAndEffort": "Modèle et effort",

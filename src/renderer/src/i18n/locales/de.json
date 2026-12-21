@@ -21733,6 +21733,8 @@
         "recent": "Zuletzt verwendet",
         "moreControls": "Weitere Chat-Steuerelemente",
         "exitPlanMode": "Planungsmodus verlassen",
+        "permissionStopsBackgroundTasks": "Hintergrundaufgaben laufen. Deine nächste Nachricht beendet sie.",
+        "permissionChangeStopsBackgroundTasks": "Hintergrundaufgaben laufen. Wenn du den Modus änderst, beendet deine nächste Nachricht sie.",
         "permissionAppliesNextMessage": "{{saved}} gilt für deine nächste Nachricht; derzeit wird {{active}} verwendet",
         "modelAndEffortValue": "{{model}} · {{effort}}",
         "modelAndEffort": "Modell und Denkaufwand",
