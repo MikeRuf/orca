@@ -3,6 +3,7 @@ import { useDraggable, useDroppable } from '@dnd-kit/core'
 import { useCombinedRefs } from '@dnd-kit/utilities'
 import { cn } from '@/lib/class-names'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { animateSidebarSectionFold, SidebarSectionFoldChevron } from './sidebar-section-fold'
 
 export type SidebarSectionFold = {
@@ -30,6 +31,10 @@ type SidebarSectionHeaderProps = {
   titleAccessory?: React.ReactNode
   tourTarget?: string
   reorderable?: boolean
+  /** Fork: right-click menu items for the header row (Configure… on Projects). */
+  contextMenu?: React.ReactNode
+  /** Fork: inline styles from the header's configured look (sidebar-section-header-look). */
+  lookStyles?: { row: React.CSSProperties; title: React.CSSProperties }
 }
 
 /** A top-level sidebar section's header row: its title on the left, its controls on the right. */
@@ -41,7 +46,9 @@ export function SidebarSectionHeader({
   summary,
   titleAccessory,
   tourTarget,
-  reorderable = false
+  reorderable = false,
+  contextMenu,
+  lookStyles
 }: SidebarSectionHeaderProps): React.JSX.Element {
   const { setNodeRef, setActivatorNodeRef, listeners, isDragging } = useDraggable({
     id: sectionId,
@@ -53,12 +60,14 @@ export function SidebarSectionHeader({
   })
   const headerRef = useCombinedRefs(setNodeRef, setDropRef)
   const showChevron = fold !== undefined && !fold.disabled
-  return (
+  const row = (
     <div
       ref={headerRef}
       data-sidebar-section-header={fold ? sectionId : undefined}
+      style={lookStyles?.row}
       className={cn(
-        'group/sidebar-header mt-2 flex h-8 min-w-0 shrink-0 items-center justify-between gap-1.5 px-2',
+        // min-h instead of h: a configured larger title grows the row instead of overflowing it.
+        'group/sidebar-header mt-2 flex min-h-8 min-w-0 shrink-0 items-center justify-between gap-1.5 rounded-md px-2',
         isDragging && 'pointer-events-none opacity-0',
         isOver &&
           !isDragging &&
@@ -109,6 +118,7 @@ export function SidebarSectionHeader({
             fold && 'pointer-events-none'
           )}
           data-sidebar-section-title={sectionId}
+          style={lookStyles?.title}
         >
           {title}
         </span>
@@ -117,5 +127,14 @@ export function SidebarSectionHeader({
       </div>
       {actions == null ? null : <div className="flex shrink-0 items-center gap-1">{actions}</div>}
     </div>
+  )
+  if (!contextMenu) {
+    return row
+  }
+  return (
+    <ContextMenu>
+      <ContextMenuTrigger asChild>{row}</ContextMenuTrigger>
+      <ContextMenuContent>{contextMenu}</ContextMenuContent>
+    </ContextMenu>
   )
 }

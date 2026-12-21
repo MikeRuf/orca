@@ -36,7 +36,7 @@ function sidebarBackground(): string {
   return normalizeHexColor(value) ?? (root.classList.contains('dark') ? '#2a2a2a' : '#f5f5f5')
 }
 
-function ColorField({
+export function ColorField({
   id,
   label,
   value,
@@ -89,7 +89,8 @@ export function HostAppearanceDialog({
   const appearance = useHostSectionAppearance()
   const look: HostSectionLook = appearance.hosts[hostId] ?? {}
   // Changes apply as they are made: the sidebar beside the dialog is the preview.
-  const update = (patch: Partial<HostSectionLook>): void => setHostSectionLook(hostId, { ...look, ...patch })
+  const update = (patch: Partial<HostSectionLook>): void =>
+    setHostSectionLook(hostId, { ...look, ...patch })
   const sizeLabels: Record<HostHeaderSize, string> = {
     compact: t('auto.components.sidebar.HostAppearanceDialog.sizeCompact', 'Compact'),
     large: t('auto.components.sidebar.HostAppearanceDialog.sizeLarge', 'Large'),
@@ -138,7 +139,10 @@ export function HostAppearanceDialog({
                   >
                     <span
                       className="flex h-1/2 w-full items-center justify-center"
-                      style={{ backgroundColor: pair.header, color: readableTextColor(pair.header) }}
+                      style={{
+                        backgroundColor: pair.header,
+                        color: readableTextColor(pair.header)
+                      }}
                     >
                       {selected ? <Check className="size-3" /> : null}
                     </span>
@@ -157,7 +161,10 @@ export function HostAppearanceDialog({
               />
               <ColorField
                 id="host-appearance-branch"
-                label={t('auto.components.sidebar.HostAppearanceDialog.branchColor', 'Branch background')}
+                label={t(
+                  'auto.components.sidebar.HostAppearanceDialog.branchColor',
+                  'Branch background'
+                )}
                 value={look.branch}
                 fallback={sidebarBackground()}
                 onChange={(branch) => update({ branch })}
@@ -195,7 +202,10 @@ export function HostAppearanceDialog({
 
           <section className="space-y-2">
             <div className="text-xs font-medium text-muted-foreground">
-              {t('auto.components.sidebar.HostAppearanceDialog.headerSize', 'Header size (all hosts)')}
+              {t(
+                'auto.components.sidebar.HostAppearanceDialog.headerSize',
+                'Header size (all hosts)'
+              )}
             </div>
             <ToggleGroup
               type="single"
