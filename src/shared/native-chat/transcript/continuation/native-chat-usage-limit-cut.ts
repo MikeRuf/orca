@@ -5,7 +5,10 @@ import { isRootAgentJournalItem } from '../../../agent-session/journal/agent-ses
 import { readAgentSessionFailureFact } from '../../../agent-session/failures/agent-session-failure'
 import type { AgentJournalRenderItem } from '../../../agent-session/journal/agent-session-journal-types'
 import type { AgentJournalCardSubmission } from '../../../agent-session/requests/agent-session-queued-submission'
-import type { AgentSessionUsageLimit } from '../../../agent-session/failures/agent-session-usage-limit'
+import type {
+  AgentSessionUsageLimit,
+  AgentSessionUsageLimitWindow
+} from '../../../agent-session/failures/agent-session-usage-limit'
 import type { UsageLimitContinueIdentity } from '../../../agent-session/lifecycle/stopping/agent-session-usage-limit-continue'
 import { findInNativeChatTurn, latestNativeChatTurnSinceRequest } from './native-chat-orca-stop-cut'
 
@@ -25,6 +28,7 @@ export function nativeChatUsageLimitOfRow(
 
 export type NativeChatUsageLimitCut = {
   turnItemId: string
+  window?: AgentSessionUsageLimitWindow
   resetsAt?: number
   turnEndedAt?: number
 }
@@ -63,6 +67,7 @@ export function latestNativeChatUsageLimitCut(
   const turn = readAgentJournalTurn(latest.turnItem.body)
   return {
     turnItemId: latest.turnItem.itemId,
+    ...(limit.window ? { window: limit.window } : {}),
     ...(limit.resetsAt !== undefined ? { resetsAt: limit.resetsAt } : {}),
     turnEndedAt: latest.turnItem.recoveredAt ?? turn?.completedAt
   }

@@ -2,10 +2,11 @@ import type { AgentJournalRenderItem } from '../agent-session/journal/agent-sess
 import { isRootAgentJournalItem } from '../agent-session/journal/agent-session-journal-producer'
 import { agentSessionPromptQuestions } from '../agent-session/requests/prompts/agent-session-question-answer'
 import type { AgentReadEntry } from './agent-conversation-contracts'
+import { nativeChatUsageLimitOfRow } from '../native-chat/transcript/continuation/native-chat-usage-limit-cut'
 import { isAgentSessionContextClear } from '../agent-session/conversation-context/agent-session-context-clear'
 
 /** Whether a chat item can become an `orca agent read` entry by its kind alone: its own
- *  messages, failures, tool calls, approvals and questions, and the `/clear` divider the chat
+ *  messages, failures, usage limits, tool calls, approvals and questions, and the `/clear` divider the chat
  *  shows. Other status frames, turn markers and subagent rows never do. */
 export function isAgentChatEntryKind(item: AgentJournalRenderItem): boolean {
   if (!isRootAgentJournalItem(item)) {
@@ -16,6 +17,8 @@ export function isAgentChatEntryKind(item: AgentJournalRenderItem): boolean {
     isAgentSessionContextClear(body) ||
     (body.kind === 'message' && body.role !== 'reasoning') ||
     (body.kind === 'status' && body.tone === 'error') ||
+    // A limit row is toned as a warning, yet it ended the turn.
+    nativeChatUsageLimitOfRow(item) !== null ||
     body.kind === 'tool-call' ||
     body.kind === 'approval' ||
     body.kind === 'question'
@@ -44,9 +47,11 @@ export function agentChatEntryOf(
   }
   if (body.kind === 'status') {
     // The divider is Orca's own line, like the history's other host notices.
-    return isAgentSessionContextClear(body)
-      ? { kind: 'message', role: 'system', text: String(body.text) }
-      : { kind: 'error', text: String(body.text) }
+    if (isAgentSessionContextClear(body)) {
+      return { kind: 'message', role: 'system', text: String(body.text) }
+    }
+    const usageLimit = nativeChatUsageLimitOfRow(item)
+    return { kind: 'error', text: String(body.text), ...(usageLimit ? { usageLimit } : {}) }
   }
   if (body.kind === 'tool-call') {
     return { kind: 'tool', name: body.name, state: body.state }

@@ -2,6 +2,7 @@ import type {
   AgentConversationRow,
   AgentListResult
 } from '../../../shared/agent-conversations/agent-conversation-contracts'
+import type { AgentSessionUsageLimit } from '../../../shared/agent-session/failures/agent-session-usage-limit'
 import type {
   AgentStatusOrchestrationContext,
   AgentStatusState
@@ -20,11 +21,30 @@ import { runtimeWorktreeAgentRowNames } from '../workspaces/process-listing/runt
 import type { RuntimeOrchestrationSenderNames } from '../orchestration/mailbox/senders/runtime-orchestration-sender-names'
 import { parsePaneKey } from '../../../shared/workspace-layout/stable-pane-id'
 import { chatPaneKey } from '../../../shared/agent-session/view/structured-agent-session-projection'
+import { agentPromptState } from './agent-conversation-prompt-views'
+
+/** The prompts a chat this host runs has open, by its session id; undefined for one it doesn't run. */
+export type AgentOpenPromptReader = (sessionId: string) => Parameters<typeof agentPromptState>[1]
+
+/** Whether a chat's saved provider conversation is known to be gone, by its session id. */
+export type AgentConversationMissingReader = (sessionId: string) => boolean
+
+/** The usage limit that ended a chat's latest turn, by its session id. */
+export type AgentUsageLimitReader = (sessionId: string) => AgentSessionUsageLimit | undefined
+
+/** The session a listed row's chat runs on, or null for a terminal agent. A chat's pane key is
+ *  `<tab id>:<leaf id>`; the session id is in the tab id alone. */
+export function agentRowChatSessionId(paneKey: string): string | null {
+  return structuredAgentSessionIdFromTabId(paneKey.split(':')[0] ?? '')
+}
 
 /** `worktree.ps` agent rows as one flat list of chats and terminal agents, oldest state first. */
 export function projectAgentConversationList(
   ps: RuntimeWorktreePsResult,
-  filter: { worktreeId?: string; state?: AgentStatusState } = {}
+  filter: { worktreeId?: string; state?: AgentStatusState } = {},
+  openPrompts: AgentOpenPromptReader = () => undefined,
+  conversationMissing: AgentConversationMissingReader = () => false,
+  usageLimitOf: AgentUsageLimitReader = () => undefined
 ): AgentListResult {
   const agents: AgentConversationRow[] = []
   for (const worktree of ps.worktrees) {
@@ -35,12 +55,22 @@ export function projectAgentConversationList(
       if (filter.state && row.state !== filter.state) {
         continue
       }
+      const chatSessionId = agentRowChatSessionId(row.paneKey)
+      const usageLimit = chatSessionId === null ? undefined : usageLimitOf(chatSessionId)
       agents.push({
         orcaSessionId: row.orcaSessionId ?? null,
-        // A chat's pane key leads with its tab id.
-        kind: structuredAgentSessionIdFromTabId(row.paneKey) === null ? 'terminal' : 'chat',
+        kind: chatSessionId === null ? 'terminal' : 'chat',
         agent: row.agentType,
         state: row.state,
+        // A lost conversation outranks every other state: nothing sent to it will ever run.
+        promptState:
+          chatSessionId !== null && conversationMissing(chatSessionId)
+            ? 'conversation-missing'
+            : agentPromptState(
+                row.state,
+                chatSessionId === null ? undefined : openPrompts(chatSessionId)
+              ),
+        ...(usageLimit ? { usageLimit } : {}),
         worktreeId: worktree.worktreeId,
         workspace: worktree.displayName,
         ...(worktree.repo && worktree.workspaceKind !== 'folder-workspace'
@@ -84,7 +114,8 @@ export async function agentConversationPlaces(
     ): AgentStatusOrchestrationContext | undefined
     getTerminalPtyIdForHandle(handle: string): string | null
   },
-  resolved: ResolvedAgentConversation
+  resolved: ResolvedAgentConversation,
+  usageLimitOf: AgentUsageLimitReader = () => undefined
 ): Promise<AgentConversationRow[]> {
   const { orcaSessionId } = resolved
   // One namer per show, as one `worktree.ps` pass names its rows.
@@ -116,11 +147,14 @@ export async function agentConversationPlaces(
         name
       )
     )
+    const chatSessionId = agentRowChatSessionId(status.paneKey)
+    const usageLimit = chatSessionId === null ? undefined : usageLimitOf(chatSessionId)
     return {
       orcaSessionId,
       kind: resolved.kind,
       agent: status.agentType ?? null,
       state: status.state,
+      ...(usageLimit ? { usageLimit } : {}),
       worktreeId,
       ...(runtime.getWorkspaceLabel(worktreeId, hostId) ?? { workspace: worktreeId }),
       hostId,
