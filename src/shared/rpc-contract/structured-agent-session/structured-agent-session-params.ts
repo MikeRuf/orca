@@ -228,6 +228,21 @@ export const StopProcessParams = lazyZodSchema(() =>
   z.object({ sessionId: SessionId, pid: z.number().int().positive() }).strict()
 )
 
+export const CommandChipsParams = lazyZodSchema(() => z.object({ sessionId: SessionId }).strict())
+
+/** Only ids and field values cross the wire; the host takes the commands from its own config. */
+export const RunCommandChipParams = lazyZodSchema(() =>
+  z
+    .object({
+      sessionId: SessionId,
+      chipId: z.string().min(1).max(64),
+      choiceId: z.string().min(1).max(64),
+      values: z.record(z.string().max(64), z.string().max(4000)),
+      target: z.enum(['chat', 'default']).optional()
+    })
+    .strict()
+)
+
 export const RewindParams = lazyZodSchema(() =>
   z
     .object({
