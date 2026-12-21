@@ -16,6 +16,7 @@ export const RUNTIME_PASSTHROUGH_CODES: ReadonlySet<string> = new Set([
   AGENT_LAUNCH_TARGET_FORBIDDEN_CODE,
   'agent_launch_replay_unsupported',
   'runtime_unavailable',
+  'no_ui_window',
   'chat_fork_source_unavailable',
   'chat_fork_runtime_incompatible',
   'chat_fork_anchor_changed',

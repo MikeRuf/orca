@@ -28,6 +28,7 @@ import {
 } from './ai-vault-virtual-rows'
 import type { AiVaultResumeInChatEligibility } from '../session-actions/ai-vault-session-resume-in-chat'
 import { AiVaultVirtualRow, type AiVaultListRow } from './AiVaultVirtualRow'
+import { useUiAutomationHistoryReveal } from '@/lib/ui-automation/ui-automation-history-reveal'
 import type { AiVaultSearchHit } from '../../../../../../shared/ai-vault/search/ai-vault-search-types'
 import {
   resolveAiVaultSessionRowChatActions,
@@ -206,6 +207,9 @@ export function AiVaultSessionVirtualList({
       [vaultRows]
     )
   })
+
+  const scrollToRow = useCallback((index: number) => virtualizer.scrollToIndex(index), [virtualizer])
+  useUiAutomationHistoryReveal(vaultRows, scrollToRow)
 
   const toggleSessionDetails = useCallback((sessionId: string) => {
     setExpandedSessionIds((current) => {

@@ -22907,6 +22907,9 @@
         "resize": "拖曳以調整大小",
         "stopButton": "停止",
         "agentNote": "代理程序負責執行聊天本身，因此沒有停止按鈕。關閉聊天即可結束它們。"
+      },
+      "chatLinks": {
+        "notOpen": "該聊天未在任何工作區中開啟"
       }
     },
     "tab": {
@@ -30675,5 +30678,9 @@
     "itemNeedsYou": "需要你",
     "accessContextExpires": "存取要求 · {{source}} · 將於 {{left}} 後過期",
     "toDo": "待辦"
+  },
+  "uiAutomation": {
+    "linkNotFound": "Orca 在此視窗中找不到該連結指向的內容",
+    "linkInvalid": "此 Orca 連結無效"
   }
 }
