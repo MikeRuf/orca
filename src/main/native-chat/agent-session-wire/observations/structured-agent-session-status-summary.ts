@@ -36,6 +36,7 @@ export function structuredAgentSessionStatusSummary({
   starting,
   usageLimitContinue,
   runningPermissionMode,
+  permissionPickReplacesAgent,
   childWork,
   namingFailure,
   now
@@ -55,6 +56,7 @@ export function structuredAgentSessionStatusSummary({
   starting?: boolean
   usageLimitContinue?: AgentSessionStatusSummary['usageLimitContinue']
   runningPermissionMode?: string
+  permissionPickReplacesAgent?: boolean
   stopping: boolean
   childWork: Pick<AgentSessionStatusSummary, 'children' | 'backgroundTasks'>
   namingFailure: StructuredChatNamingFailure | undefined
@@ -104,7 +106,10 @@ export function structuredAgentSessionStatusSummary({
     ...(session.child?.permissionMode
       ? {
           launchPermissionMode: session.child.permissionMode,
-          runningPermissionMode: runningPermissionMode ?? session.child.permissionMode
+          runningPermissionMode: runningPermissionMode ?? session.child.permissionMode,
+          ...(permissionPickReplacesAgent && session.child.phase === 'ready'
+            ? { permissionPickReplacesAgent: true as const }
+            : {})
         }
       : {}),
     ...(effort ? { effort } : {}),

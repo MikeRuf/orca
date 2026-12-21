@@ -21760,7 +21760,9 @@
         "loadingBotChats": "Chats von {{name}} werden geladen…",
         "noMatchingChats": "Keine passenden Chats",
         "noOtherChats": "Keine anderen Chats",
-        "retryChats": "Erneut versuchen"
+        "retryChats": "Erneut versuchen",
+        "permissionStopsBackgroundTasks": "Hintergrundaufgaben laufen. Deine nächste Nachricht beendet sie.",
+        "permissionChangeStopsBackgroundTasks": "Hintergrundaufgaben laufen. Wenn du den Modus änderst, beendet deine nächste Nachricht sie."
       },
       "tool": {
         "exitCode": "Rückgabecode {{value0}}",

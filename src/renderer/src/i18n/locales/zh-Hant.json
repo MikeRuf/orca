@@ -21505,7 +21505,9 @@
         "chooseChat": "選擇聊天",
         "noMatchingChats": "沒有符合的聊天",
         "noOtherChats": "沒有其他聊天",
-        "retryChats": "重試"
+        "retryChats": "重試",
+        "permissionStopsBackgroundTasks": "背景工作正在執行。你的下一則訊息會停止這些工作。",
+        "permissionChangeStopsBackgroundTasks": "背景工作正在執行。如果變更模式，你的下一則訊息會停止這些工作。"
       },
       "tool": {
         "exitCode": "結束碼 {{value0}}",

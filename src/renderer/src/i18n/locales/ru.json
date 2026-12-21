@@ -22392,7 +22392,9 @@
         "loadingBotChats": "Загрузка чатов: {{name}}…",
         "noMatchingChats": "Подходящих чатов нет",
         "noOtherChats": "Других чатов нет",
-        "retryChats": "Повторить"
+        "retryChats": "Повторить",
+        "permissionStopsBackgroundTasks": "Выполняются фоновые задачи. Следующее сообщение остановит их.",
+        "permissionChangeStopsBackgroundTasks": "Выполняются фоновые задачи. Если изменить режим, следующее сообщение остановит их."
       },
       "tool": {
         "exitCode": "код {{value0}}",
