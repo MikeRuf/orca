@@ -1,6 +1,7 @@
 import React from 'react'
 import {
   BookOpen,
+  Download,
   ExternalLink,
   Github,
   Keyboard,
@@ -23,6 +24,8 @@ import {
   getUpdateCheckHint
 } from '@/app-shell/updates/update-check-click-options'
 import { openHelpLink } from './help-link-open'
+import { pendingDevUpdateLabel, usePendingDevUpdate } from '../../dev-update/use-pending-dev-update'
+import { startPendingDevUpdateInstall } from '../../dev-update/dev-update-install-flow'
 import type { HelpMenuDividers, SetupMilestones } from './help-menu-controller'
 
 const DOCS_URL = 'https://orca.dev/docs'
@@ -120,6 +123,7 @@ export function HelpMenuItems({
   const openSettingsPage = useAppStore((s) => s.openSettingsPage)
   const openSettingsTarget = useAppStore((s) => s.openSettingsTarget)
   const updateStatus = useAppStore((s) => s.updateStatus)
+  const pendingDevUpdate = usePendingDevUpdate()
   const updateCheckModifiersRef = React.useRef(NO_UPDATE_CHECK_MODIFIERS)
   const updateCheckHint = getUpdateCheckHint()
 
@@ -202,6 +206,12 @@ export function HelpMenuItems({
         <ExternalLink className="ml-auto size-3 text-muted-foreground" />
       </DropdownMenuItem>
       <DropdownMenuSeparator />
+      {pendingDevUpdate ? (
+        <DropdownMenuItem onSelect={startPendingDevUpdateInstall}>
+          <Download className="size-3.5" />
+          {pendingDevUpdateLabel(pendingDevUpdate)}
+        </DropdownMenuItem>
+      ) : null}
       <DropdownMenuItem
         disabled={updateStatus.state === 'checking' || updateStatus.state === 'downloading'}
         onPointerDown={handleCheckForUpdatesPointerDown}
