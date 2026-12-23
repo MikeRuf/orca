@@ -109,6 +109,28 @@ function stagedSwapScript(installDir: string, staged: string, commit: string): s
   ]
 }
 
+function encodePowerShell(script: string): string {
+  return Buffer.from(script, 'utf16le').toString('base64')
+}
+
+/** A small window that says the update is installing; the helper closes it before reopening Orca. */
+function installingNoticeScript(): string {
+  return [
+    'Add-Type -AssemblyName System.Windows.Forms, System.Drawing',
+    '$f = New-Object Windows.Forms.Form',
+    "$f.Text = 'Orca update'",
+    "$f.StartPosition = 'CenterScreen'; $f.FormBorderStyle = 'FixedDialog'; $f.MaximizeBox = $false",
+    '$f.TopMost = $true; $f.AutoScaleMode = [Windows.Forms.AutoScaleMode]::Dpi',
+    '$f.ClientSize = New-Object Drawing.Size(440, 96)',
+    `try { $f.Icon = [Drawing.Icon]::ExtractAssociatedIcon(${quotePowerShell(process.execPath)}) } catch {}`,
+    '$l = New-Object Windows.Forms.Label',
+    "$l.Dock = 'Fill'; $l.Padding = New-Object Windows.Forms.Padding(16); $l.Font = New-Object Drawing.Font('Segoe UI', 10)",
+    "$l.Text = 'Installing the Orca update. This takes a few minutes, and Orca reopens by itself when it is done.'",
+    '$f.Controls.Add($l)',
+    '[void]$f.ShowDialog()'
+  ].join('\n')
+}
+
 /**
  * Starts a hidden helper that waits for this process to exit, installs silently and reopens
  * Orca. The caller quits afterward; false means nothing was started and Orca must not quit.
@@ -132,8 +154,13 @@ export function launchPendingDevUpdateInstall(): boolean {
     `Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'Orca.exe' -and $_.CommandLine -match '--type=crashpad-handler' -and $_.ExecutablePath -like (${quotePowerShell(installDir)} + '\\*') } | ForEach-Object { Stop-Process -Id $_.ProcessId -ErrorAction SilentlyContinue }`,
     ...(pending.staged ? stagedSwapScript(installDir, pending.staged, pending.commit) : []),
     `if (-not $swapped) {`,
+    // The silent installer takes minutes with Orca closed; without a window it looked dead (2026-12-23).
+    `  $noticeFile = Join-Path (Split-Path $log) 'installing-notice.ps1'`,
+    `  Set-Content -LiteralPath $noticeFile -Encoding UTF8 -Value ${quotePowerShell(installingNoticeScript())}`,
+    `  $notice = Start-Process -FilePath $PSHOME\\powershell.exe -WindowStyle Hidden -PassThru -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File',$noticeFile`,
     `  $p = Start-Process -FilePath ${quotePowerShell(pending.installer)} -ArgumentList '/S' -PassThru -Wait`,
     `  "$(Get-Date -Format s) installer exit $($p.ExitCode) for ${pending.commit}" | Out-File $log -Append`,
+    `  if ($notice) { Stop-Process -Id $notice.Id -ErrorAction SilentlyContinue }`,
     `}`,
     `Start-Process -FilePath ${quotePowerShell(process.execPath)}`,
     `if ($swapped) { Remove-Item -LiteralPath $old -Recurse -Force -ErrorAction SilentlyContinue }`
@@ -145,10 +172,7 @@ export function launchPendingDevUpdateInstall(): boolean {
     'v1.0',
     'powershell.exe'
   )
-  const helper = `"${powershell}" -NoProfile -ExecutionPolicy Bypass -EncodedCommand ${Buffer.from(
-    script,
-    'utf16le'
-  ).toString('base64')}`
+  const helper = `"${powershell}" -NoProfile -ExecutionPolicy Bypass -EncodedCommand ${encodePowerShell(script)}`
   // Orca runs inside a Windows job that kills its children when it exits, "detached" ones
   // included (seen 2026-11-04: Orca quit, the helper died before its first log line). WMI creates
   // the helper from its own service, outside that job; ShowWindow 0 keeps its console hidden.

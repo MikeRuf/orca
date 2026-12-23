@@ -133,6 +133,9 @@ export async function checkReleasedDevUpdate(): Promise<void> {
       version: manifest.version,
       installer,
       builtAt: manifest.builtAt,
+      // A local build may have staged this same commit beside the install; the swap takes seconds
+      // where the installer takes minutes. readPendingDevUpdate uses it only if its stamp matches.
+      staged: `${path.dirname(process.execPath)}.next`,
       source: `https://github.com/${repo()}/releases/tag/${release.tag_name}`
     }
     await writeFile(`${marker}.tmp`, JSON.stringify(note, null, 2))
