@@ -1,5 +1,7 @@
 import type { AgentStatusState } from '../agent-status/contracts/agent-status-types'
 import type { RuntimeListingHostScope } from '../execution-host/runtime-listing-host-scope'
+import type { AgentPromptState } from './agent-prompt-contracts'
+import type { AgentSessionUsageLimit } from '../agent-session/failures/agent-session-usage-limit'
 
 export type AgentConversationKind = 'chat' | 'terminal'
 
@@ -20,6 +22,11 @@ export type AgentConversationRow = {
   title: string | null
   lastAssistantMessage: string | null
   updatedAt: number
+  /** Whether the agent can take work now, or which kind of dialog holds it. Absent from hosts
+   *  that predate it. */
+  promptState?: AgentPromptState
+  /** The provider's usage limit that ended the chat's latest turn, with nothing sent since. */
+  usageLimit?: AgentSessionUsageLimit
 }
 
 export type AgentListResult = {
@@ -46,7 +53,8 @@ type AgentReadEntryBody =
   | { kind: 'message'; role: string; text: string; tools?: AgentReadTool[] }
   | ({ kind: 'tool' } & AgentReadTool)
   | { kind: 'approval' | 'question'; text: string; pending: boolean }
-  | { kind: 'error'; text: string }
+  /** `usageLimit`: the provider refused or cut the turn at this limit. */
+  | { kind: 'error'; text: string; usageLimit?: AgentSessionUsageLimit }
 
 export type AgentReadResult = {
   orcaSessionId: string
@@ -74,5 +82,14 @@ export const AGENT_CONVERSATION_REFUSAL_CODES = {
   terminalHandle: 'agent_terminal_handle',
   invalidId: 'agent_invalid_id',
   unavailable: 'agent_unavailable',
-  noTranscript: 'agent_no_transcript'
+  noTranscript: 'agent_no_transcript',
+  noPrompt: 'agent_no_prompt',
+  promptChanged: 'agent_prompt_changed',
+  invalidAnswer: 'agent_invalid_answer',
+  permissionPrompt: 'agent_permission_prompt',
+  ownPrompt: 'agent_own_prompt',
+  ownChat: 'agent_own_chat',
+  noForkPoint: 'agent_no_fork_point',
+  conversationMissing: 'agent_conversation_missing',
+  usageLimit: 'agent_usage_limit'
 } as const

@@ -9,6 +9,7 @@ import {
 } from '../../../../../shared/agent-session/requests/prompts/agent-session-approval-subject'
 import { NativeChatApprovalRecord } from './NativeChatApprovalRecord'
 import { ownApprovalRecordLine } from './native-chat-approval-record'
+import { agentPromptCliResolverName } from '../../../../../shared/agent-conversations/agent-prompt-contracts'
 import {
   NATIVE_CHAT_RECEIPT_COPY,
   nativeChatReceiptAnswerHeading,
@@ -55,6 +56,8 @@ export function NativeChatResolutionReceipt({
     computer: t('components.native-chat.receipt.computer', 'the computer'),
     unknown: t('components.native-chat.receipt.otherDevice', 'another device')
   })
+  // Set when another agent settled it from the CLI: the person sees who decided for them.
+  const namedResolver = agentPromptCliResolverName(resolution.resolvedBy)
   const title = body.kind === 'approval' ? (body.displayName ?? body.title) : body.question
   // Non-empty only once resolved, and then each question is listed with its answer.
   const answers = nativeChatReceiptAnswers(body)
@@ -102,7 +105,21 @@ export function NativeChatResolutionReceipt({
             ? t('components.native-chat.receipt.cancelled', NATIVE_CHAT_RECEIPT_COPY.cancelled)
             : t('components.native-chat.receipt.resolved', NATIVE_CHAT_RECEIPT_COPY.resolved)}
         </span>
-        {resolution.resolvedBy ? (
+        {namedResolver ? (
+          <span data-native-chat-receipt-resolver="agent-cli">
+            {resolution.state === 'cancelled'
+              ? t(
+                  'components.native-chat.receipt.cancelledByNamed',
+                  NATIVE_CHAT_RECEIPT_COPY.cancelledByNamed,
+                  { name: namedResolver }
+                )
+              : t(
+                  'components.native-chat.receipt.resolverNamed',
+                  NATIVE_CHAT_RECEIPT_COPY.resolverNamed,
+                  { name: namedResolver }
+                )}
+          </span>
+        ) : resolution.resolvedBy ? (
           <span>
             {resolution.state === 'cancelled'
               ? t(
