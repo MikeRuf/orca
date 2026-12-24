@@ -96,6 +96,13 @@ const STATIC_TITLE_COPY = {
       'keybindings.title.tabCycleFavoritesBackward',
       'Cycle through favorite tabs backward'
     ),
+  'tab.cycleRecent': () =>
+    translate('keybindings.title.tabCycleRecent', 'Cycle through recent tabs (any workspace)'),
+  'tab.cycleRecentBackward': () =>
+    translate(
+      'keybindings.title.tabCycleRecentBackward',
+      'Cycle through recent tabs backward (any workspace)'
+    ),
   'tab.nextTerminal': () => translate('keybindings.title.tabNextTerminal', 'Next terminal tab'),
   'tab.previousTerminal': () =>
     translate('keybindings.title.tabPreviousTerminal', 'Previous terminal tab'),
