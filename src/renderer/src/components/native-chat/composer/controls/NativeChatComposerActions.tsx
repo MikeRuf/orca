@@ -66,6 +66,8 @@ export type NativeChatComposerActionsProps = {
   accountUsage?: React.ReactNode
   /** Lists the processes the chat's agent started; absent where the host cannot. */
   processMonitor?: React.ReactNode
+  /** Config-driven chips for host tools, e.g. the survey_hook mode. */
+  commandChips?: NativeChatComposerControl[]
   /** The chat's agent, whose permission modes the picker describes. */
   agent?: string
   /** A launch prompt: Attach and dictation are its only controls; launching is the panel's. */
@@ -101,6 +103,7 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
   contextUsage,
   accountUsage,
   processMonitor,
+  commandChips,
   focusComposer,
   agent,
   launchPrompt = false
@@ -242,7 +245,8 @@ export const NativeChatComposerActions = memo(function NativeChatComposerActions
             )
           }
         ]
-      : [])
+      : []),
+    ...(launchPrompt ? [] : (commandChips ?? []))
   ]
   const right: NativeChatComposerControl[] = [
     {
