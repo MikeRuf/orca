@@ -1,6 +1,18 @@
 import type { AntigravityAccountState } from '../../shared/agent-accounts/antigravity/antigravity-account-types'
-import type { ManagedDataAccountsState } from '../../shared/agent-accounts/managed-account-types'
+import type {
+  ClaudeRateLimitAccountsState,
+  CodexRateLimitAccountsState,
+  ManagedDataAccountsState
+} from '../../shared/agent-accounts/managed-account-types'
 import { getManagedAccountInlineLabel } from '../../shared/agent-accounts/managed-account-display-names'
+
+export type AccountsListSnapshot = {
+  opencode?: ManagedDataAccountsState
+  devin?: ManagedDataAccountsState
+  claude: ClaudeRateLimitAccountsState
+  codex: CodexRateLimitAccountsState
+  antigravity?: AntigravityAccountState
+}
 
 type AccountsBlock = {
   accounts: readonly { id: string; email: string; displayName?: string; needsSignIn?: true }[]

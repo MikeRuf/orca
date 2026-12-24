@@ -21,6 +21,10 @@ export type ClaudeOverviewChat = {
   working: boolean
   /** Null until a launch recorded its account. */
   accountId: string | null
+  /** Whether its agent runs now, so `accountId` is the account in use; absent on older hosts. */
+  running?: boolean
+  /** The account this chat was switched to; its next start runs there. */
+  chosenAccountId?: string | null
   sessionTokens: number
   weeklyTokens: number
 }
@@ -30,6 +34,20 @@ export type ClaudeAccountsOverview = {
   chats: ClaudeOverviewChat[]
   updatedAt: number
 }
+
+/** What `accounts.claudeSwitchAll` moved onto the account. */
+export type ClaudeSwitchAllResult =
+  | {
+      status: 'switched'
+      accountId: string
+      /** The selection moved, so every chat that follows it moves too. */
+      selectionChanged: boolean
+      /** Projects whose own account setting now names the account. */
+      projects: number
+      /** Chats switched one by one in their composer that now name the account. */
+      chats: number
+    }
+  | { status: 'refused'; reason: 'unknownAccount' | 'signedOut' }
 
 /** A chat's points of a window's used percent; null until any chat on the account has tokens. */
 export function claudeChatWindowShare(

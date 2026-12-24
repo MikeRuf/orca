@@ -55,6 +55,16 @@ describe('resolveClaudeChatAccountId', () => {
     )
   })
 
+  it('follows the selection once the agent has stopped, not the account it last ran on', () => {
+    const stopped: ClaudeAccountsOverview = {
+      ...overview,
+      chats: [{ ...chat('stopped', 'work', 10), running: false }]
+    }
+    expect(resolveClaudeChatAccountId(stopped, [], 'repo-a::/work/a', 'stopped')).toBe('home')
+    const use = buildClaudeAccountUsage(stopped, [])
+    expect(use.find(({ id }) => id === 'work')?.chats.map(({ id }) => id)).toEqual(['stopped'])
+  })
+
   it('uses the project account for a chat that has not launched', () => {
     const projects = [project('repo-a', 'work')]
     expect(resolveClaudeChatAccountId(overview, projects, 'repo-a::/work/a', 'new')).toBe('work')

@@ -142,6 +142,16 @@ export const ClaudeOverviewParams = lazyZodSchema(() =>
   })
 )
 
+const ClaudeAccountIdParam = z.string().regex(/^[a-zA-Z0-9_-]{1,512}$/)
+
+/** Moves the selection, projects and chats onto one saved account; `fromAccountId` limits it to those on that one. */
+export const ClaudeSwitchAllParams = lazyZodSchema(() =>
+  z.object({
+    accountId: ClaudeAccountIdParam,
+    fromAccountId: ClaudeAccountIdParam.optional()
+  })
+)
+
 export const AccountsUnsubscribeParams = lazyZodSchema(() =>
   z.object({
     subscriptionId: z
