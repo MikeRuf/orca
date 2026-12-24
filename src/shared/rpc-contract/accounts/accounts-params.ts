@@ -136,6 +136,12 @@ export const ListAccountsParams = lazyZodSchema(() =>
   })
 )
 
+export const ClaudeOverviewParams = lazyZodSchema(() =>
+  z.object({
+    refreshUsage: z.boolean().default(false)
+  })
+)
+
 export const AccountsUnsubscribeParams = lazyZodSchema(() =>
   z.object({
     subscriptionId: z
