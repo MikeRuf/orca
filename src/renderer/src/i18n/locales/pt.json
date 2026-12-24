@@ -22603,7 +22603,9 @@
         "botChats": "Chats",
         "botChatsCount": "Chats de {{name}}, {{chatCount}}",
         "changeChat": "Trocar chat",
-        "chooseChat": "Escolher chat"
+        "chooseChat": "Escolher chat",
+        "permissionStopsBackgroundTasks": "Há tarefas em segundo plano em execução. Sua próxima mensagem as interromperá.",
+        "permissionChangeStopsBackgroundTasks": "Há tarefas em segundo plano em execução. Se você mudar o modo, sua próxima mensagem as interromperá."
       },
       "tool": {
         "exitCode": "saída {{value0}}",

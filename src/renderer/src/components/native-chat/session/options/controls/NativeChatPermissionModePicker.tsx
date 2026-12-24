@@ -1,13 +1,14 @@
 // @protected-copy scope=file
 // The pill names the policy the agent runs under: a language pack must not reword what it says.
-import { memo } from 'react'
-import { ChevronDown, PencilRuler, Settings2 } from 'lucide-react'
+import { memo, useId } from 'react'
+import { ChevronDown, PencilRuler, Settings2, TriangleAlert } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -99,6 +100,8 @@ export type NativeChatPermissionModePickerProps = {
   /** `icon` is the composer pill: the mode's neutral icon alone, named by its tooltip. */
   appearance?: 'icon' | 'compact' | 'form'
   activeValue?: string
+  /** Background work is running that the next message after a mode change ends. */
+  stopsBackgroundWork?: boolean
   onSelect: (mode: AgentChatPermissionMode) => void
   /** A first choice that sets no mode; shown as current while `current` is absent. */
   inherit?: { label: string; description: string; onSelect: () => void }
@@ -116,7 +119,8 @@ function NativeChatPermissionModePickerInner({
   currentLabel,
   appearance = 'compact',
   inherit,
-  activeValue
+  activeValue,
+  stopsBackgroundWork = false
 }: NativeChatPermissionModePickerProps): React.JSX.Element {
   const t = useTranslate()
   useUiLanguageRevision()
@@ -181,6 +185,18 @@ function NativeChatPermissionModePickerInner({
             { agent: settingsAgent }
           )
         : null
+  const backgroundWorkNote = !stopsBackgroundWork
+    ? null
+    : activeLabel
+      ? t(
+          'components.native-chat.composer.permissionStopsBackgroundTasks',
+          'Background tasks are running. Your next message will stop them.'
+        )
+      : t(
+          'components.native-chat.composer.permissionChangeStopsBackgroundTasks',
+          'Background tasks are running. If you change the mode, your next message will stop them.'
+        )
+  const backgroundWorkNoteId = useId()
   // The icon-only pill shows no name, so its tooltip always names the mode before any hint.
   const iconOnly = appearance === 'icon'
   const TriggerIcon = isAgentChatPermissionMode(shown)
@@ -242,6 +258,9 @@ function NativeChatPermissionModePickerInner({
           {iconOnly && hintLabel ? (
             <span className="block max-w-72 break-words opacity-70">{hintLabel}</span>
           ) : null}
+          {activeLabel && backgroundWorkNote ? (
+            <span className="block max-w-72 break-words">{backgroundWorkNote}</span>
+          ) : null}
         </TooltipContent>
       </Tooltip>
       <DropdownMenuContent
@@ -249,7 +268,20 @@ function NativeChatPermissionModePickerInner({
         side="top"
         collisionPadding={8}
         className="w-72 max-w-(--radix-dropdown-menu-content-available-width)"
+        aria-describedby={backgroundWorkNote ? backgroundWorkNoteId : undefined}
       >
+        {backgroundWorkNote ? (
+          <>
+            <div
+              id={backgroundWorkNoteId}
+              className="flex items-start gap-1.5 px-2 py-1.5 text-xs text-status-warning-text"
+            >
+              <TriangleAlert className="mt-px size-3.5 shrink-0" aria-hidden />
+              <span>{backgroundWorkNote}</span>
+            </div>
+            <DropdownMenuSeparator />
+          </>
+        ) : null}
         <DropdownMenuRadioGroup
           aria-label={title}
           value={current ?? (inherit ? INHERIT_VALUE : undefined)}
@@ -315,6 +347,7 @@ export function NativeChatComposerPermissionPicker({
       appearance="icon"
       modes={modes}
       activeValue={descriptor.valueSource === 'dispatched' ? descriptor.activeValue : undefined}
+      stopsBackgroundWork={descriptor.pickStopsBackgroundWork === true}
       agent={agent ?? descriptor.kind.settingsAgent ?? null}
       disabled={!descriptor.settable}
       onSelect={(mode) => {

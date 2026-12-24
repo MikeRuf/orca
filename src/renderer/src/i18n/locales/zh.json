@@ -20617,7 +20617,9 @@
         "permissionAgentSettingsUnnamedHint": "使用你的 {{agent}} 权限设置。Orca 无法显示此模式",
         "permissionFromAgentSettings": "{{mode}}，来自 {{agent}} 设置",
         "modelsLoading": "正在加载模型…",
-        "signInForModels": "登录以查看你可以使用的模型"
+        "signInForModels": "登录以查看你可以使用的模型",
+        "permissionStopsBackgroundTasks": "后台任务正在运行。你的下一条消息将停止这些任务。",
+        "permissionChangeStopsBackgroundTasks": "后台任务正在运行。如果更改模式，你的下一条消息将停止这些任务。"
       },
       "tool": {
         "result": "结果",

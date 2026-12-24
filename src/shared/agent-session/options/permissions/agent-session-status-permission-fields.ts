@@ -4,6 +4,8 @@ export type AgentSessionChildPermissionFields = {
   launchPermissionMode?: string
   /** Permission choice the child applies now; absent from hosts that only report its launch. */
   runningPermissionMode?: string
+  /** A pick is applied by replacing the running agent at the next message, ending its background work. */
+  permissionPickReplacesAgent?: true
 }
 
 /** Permission fields of an agent session status summary. */

@@ -21895,7 +21895,9 @@
         "noOtherChats": "No other chats",
         "retryChats": "Retry",
         "modelsLoading": "Loading models…",
-        "signInForModels": "Sign in to see the models you can use."
+        "signInForModels": "Sign in to see the models you can use.",
+        "permissionStopsBackgroundTasks": "Background tasks are running. Your next message will stop them.",
+        "permissionChangeStopsBackgroundTasks": "Background tasks are running. If you change the mode, your next message will stop them."
       },
       "tool": {
         "exitCode": "exit {{value0}}",

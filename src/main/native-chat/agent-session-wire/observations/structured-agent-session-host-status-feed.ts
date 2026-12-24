@@ -1,3 +1,4 @@
+import { permissionPickReplacesAgent } from './structured-agent-session-permission-pick-replacement'
 import type { AgentSessionRecordStore } from '../../../runtime/agent-session/records/agent-session-record-store'
 import {
   deferredStructuredAgentSessionLogger,
@@ -32,7 +33,10 @@ export function createStructuredAgentSessionHostStatusFeed(args: {
       'getConversation' | 'replacedRuntime' | 'listConversations' | 'isSessionTabRetired'
     >
     logger: StructuredAgentSessionLogger
-    adapter?: Pick<StructuredAgentSessionAdapter, 'runningPermissionMode'>
+    adapter?: Pick<
+      StructuredAgentSessionAdapter,
+      'runningPermissionMode' | 'permissionModeRequiresAcquisition'
+    >
     onSessionStatusChanged?: StructuredAgentSessionStatusFeedDeps['onStatusChanged']
     statusSink?: StructuredAgentSessionStatusSink
     conversationNaming?: StructuredAgentSessionConversationNaming
@@ -72,6 +76,17 @@ export function createStructuredAgentSessionHostStatusFeed(args: {
     starting: args.starting,
     readUsageLimitContinue: args.readUsageLimitContinue,
     runningPermissionMode: (sessionId) => args.deps().adapter?.runningPermissionMode?.(sessionId),
+    permissionPickReplacesAgent: (sessionId) => {
+      const record = args.deps().store.getConversation(sessionId)
+      return (
+        record !== null &&
+        permissionPickReplacesAgent(args.deps().adapter, {
+          sessionId,
+          provider: record.provider,
+          saved: record.permissionMode
+        })
+      )
+    },
     onPublished: args.onPublished,
     getConversation: (sessionId) => args.deps().store.getConversation(sessionId),
     listConversations: () => args.deps().store.listConversations(),

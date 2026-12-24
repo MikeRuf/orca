@@ -34,6 +34,7 @@ export function useStructuredAgentSessionPermissionStatus(
   permissionReport: ReturnType<typeof runtimePermissionReport>
   launchPermissionMode: string | undefined
   runningPermissionMode: string | undefined
+  permissionPickReplacesAgent: true | undefined
   observation: 'live' | 'unverifiable'
 } {
   const { feed, subscribe } = useSessionFeed(sessionId, target)
@@ -57,7 +58,18 @@ export function useStructuredAgentSessionPermissionStatus(
     () => feed.getSnapshot().get(sessionId)?.runningPermissionMode,
     () => undefined
   )
-  return { permissionReport, launchPermissionMode, runningPermissionMode, observation }
+  const permissionPickReplacesAgent = useSyncExternalStore(
+    subscribe,
+    () => feed.getSnapshot().get(sessionId)?.permissionPickReplacesAgent,
+    () => undefined
+  )
+  return {
+    permissionReport,
+    launchPermissionMode,
+    runningPermissionMode,
+    permissionPickReplacesAgent,
+    observation
+  }
 }
 
 export function useStructuredAgentSessionOptionStamp(

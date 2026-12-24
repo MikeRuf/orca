@@ -21108,7 +21108,9 @@
         "loadingBotChats": "Cargando los chats de {{name}}…",
         "noMatchingChats": "No hay chats coincidentes",
         "noOtherChats": "No hay otros chats",
-        "retryChats": "Reintentar"
+        "retryChats": "Reintentar",
+        "permissionStopsBackgroundTasks": "Hay tareas en segundo plano en ejecución. Tu próximo mensaje las detendrá.",
+        "permissionChangeStopsBackgroundTasks": "Hay tareas en segundo plano en ejecución. Si cambias el modo, tu próximo mensaje las detendrá."
       },
       "tool": {
         "result": "Resultado",

@@ -82,6 +82,15 @@ export function structuredSessionBackgroundTasksView(
   }
 }
 
+/** Whether ending the agent now would end background work, listed or not. */
+export function structuredSessionBackgroundWorkRunning(
+  view: StructuredSessionBackgroundTasksView
+): boolean {
+  return (
+    view.incomplete || (view.children ? agentChildWorkLiveness(view.children) !== null : view.show)
+  )
+}
+
 /** Identify listed runs by invocation because providers reuse IDs across child runs; old hosts fall back to provider ID. */
 export function structuredSessionListedTaskRun(
   view: StructuredSessionBackgroundTasksView,
