@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useReducer, useRef } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useReducer, useRef } from 'react'
 import type React from 'react'
 import {
   measureElement as measureVirtualElementSize,
@@ -18,6 +18,7 @@ import type { RenderRow } from '../listing/render-row'
 import { getWorktreeSidebarRevealTopInset } from '../navigation/worktree-sidebar-reveal'
 import type { ProgrammaticScrollMarks } from '@/lib/list-interaction/virtualized-scrolling/programmatic-scroll-marks'
 import { createSidebarSmoothReveal } from './sidebar-smooth-reveal'
+import { useHostSectionAppearance } from '../host-appearance/host-section-appearance-store'
 
 export type WorktreeListVirtualizer = ReturnType<typeof useWorktreeListVirtualizer>
 
@@ -173,6 +174,17 @@ export function useWorktreeListVirtualizer(args: {
     observeElementOffset: smoothReveal.observeOffset,
     getItemKey: getVirtualItemKey
   })
+
+  // Host header slots are estimates that follow the header size; TanStack caches them, so a size
+  // change must drop the cache or the old heights stay and the cards overlap.
+  const hostHeaderSize = useHostSectionAppearance().headerSize
+  const measuredHostHeaderSize = useRef(hostHeaderSize)
+  useLayoutEffect(() => {
+    if (measuredHostHeaderSize.current !== hostHeaderSize) {
+      measuredHostHeaderSize.current = hostHeaderSize
+      virtualizer.measure()
+    }
+  }, [hostHeaderSize, virtualizer])
 
   return {
     virtualizer,
