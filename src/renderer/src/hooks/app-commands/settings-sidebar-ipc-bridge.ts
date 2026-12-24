@@ -8,6 +8,8 @@ import { toast } from 'sonner'
 import { useAppStore } from '../../store/index'
 import { showWorkspaceListThen } from '../../components/app-rail/app-rail-navigation'
 import { openPluginInstallLink } from '../../store/plugins/navigation/plugin-preview-request'
+import { registerOrcaUiLinkListener } from '@/lib/ui-automation/ui-automation-links'
+import { registerHostUiAutomationCommands } from '@/lib/ui-automation/ui-automation-command-handler'
 
 function getShortcutPlatform(): NodeJS.Platform {
   if (navigator.userAgent.includes('Mac')) {
@@ -54,6 +56,8 @@ export function registerSettingsAndSidebarIpcBridge(unsubs: (() => void)[]): voi
       .catch(() => {})
   }
 
+  registerOrcaUiLinkListener(unsubs)
+  registerHostUiAutomationCommands(unsubs)
   unsubs.push(window.api.ui.onOpenPluginInstallLink?.(openPluginInstallLink) ?? (() => {}))
   const pendingPluginLink = window.api.ui.consumePendingPluginInstallLink?.()
   if (pendingPluginLink && typeof pendingPluginLink.then === 'function') {

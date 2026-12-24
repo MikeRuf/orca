@@ -12,6 +12,7 @@ import {
 import type { PersistedUIState } from '../../../../../shared/orca-profiles/persisted-ui-state-types'
 import { isWorkspaceHostScope } from '../../../../../shared/orcad-migration/orcad-migration-client-state-value-validation'
 import { defineMethod, type RpcContext } from '../../core'
+import { UI_AUTOMATION_METHODS } from './ui-automation-methods'
 import { keepSessionPicksOnBot } from '../../../../bots/bot-session-option-picks'
 import { assertTeamAllowsBots, botsBlockedByTeam } from '../../../../bots/bot-team-policy'
 import { withoutSendCheckedEffortPicks } from '../../../../native-chat/agent-session-wire/options/send-checked-effort-picks'
@@ -47,6 +48,7 @@ function uiForCaller(
 }
 
 export const CLIENT_UI_METHODS = [
+  ...UI_AUTOMATION_METHODS,
   defineMethod({
     name: 'ui.getJiraQuickFilters',
     permission: 'workspace',
